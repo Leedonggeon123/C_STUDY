@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>08 배열 · 혼공C NOTES</title>
+<meta name="description" content="혼자 공부하는 C언어를 공부하며 정리한 노트">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@700;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css?v=2">
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+  <a class="brand" href="../">혼공C NOTES</a>
+  <nav class="topnav"><a href="../">INDEX</a><a href="https://github.com/Leedonggeon123/C_STUDY" target="_blank" rel="noopener">GITHUB ↗</a></nav>
+</div></header>
+<div class="wrap chapter">
+  <aside class="side">
+    <div class="bignum">08</div>
+    <h1>배열</h1>
+    <p class="desc">08-1 배열 선언·초기화, 배열과 반복문, sizeof, 나머지 연산으로 첨자 돌리기 (08-2 문자열 배열은 정리 예정)</p>
+    <div class="toc-label">IN THIS CHAPTER</div>
+    <nav class="toc"><a href="#_1">배열이 왜 필요한가</a><a href="#_2">배열 선언</a><a href="#_4">배열 사용</a><a href="#_6">배열 초기화</a><a href="#_8">배열과 반복문</a><a href="#sizeof">sizeof로 요소 개수 구하기</a><a href="#08-1">08-1 정리</a><a href="#08-1_1">08-1 확인 문제</a><a href="#bi-ai-3">나머지 연산으로 첨자 돌리기: B[i] = A[i % 3]</a></nav>
+  </aside>
+  <main class="content">
+    <article class="prose">
+<p><em>지금은 08-1 배열의 선언과 사용까지 정리했다. 08-2 문자를 저장하는 배열은 공부하고 나서 추가할 예정.</em></p>
+<div class="sec-label">SECTION 01</div><h2 id="_1">배열이 왜 필요한가</h2>
+<p>다섯 과목 점수를 저장하려고 변수를 이렇게 만들었다고 해 보자.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">int kor, math, eng, social, science;</code></pre></div>
+<p>이름이 다 달라서 점수를 넣을 때도, 더할 때도 하나하나 따로 써야 한다. <strong>반복문을 쓸 수가 없다.</strong> 과목이 100개면 변수도 100개, 코드도 100줄이 된다.</p>
+<p>그래서 같은 자료형의 데이터를 <strong>메모리에 줄지어 붙여 놓고, 이름 하나로 묶어서 번호로 꺼내 쓰는</strong> 방법을 쓴다. 이게 <strong>배열</strong>(配列 · 나란히 늘어놓음, array)이다.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>따로 만든 변수 5개</th>
+<th>배열 1개</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>kor</code>, <code>math</code>, <code>eng</code>, <code>social</code>, <code>science</code></td>
+<td><code>score[0]</code> ~ <code>score[4]</code></td>
+</tr>
+<tr>
+<td>이름이 다 달라서 반복문 못 씀</td>
+<td>번호만 바뀌니까 반복문으로 처리 가능</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>파이썬 리스트랑 다른 점</strong>: 비슷해 보이는데 차이가 있다. C 배열은 <strong>크기가 선언할 때 정해지면 못 바꾸고</strong>, <strong>같은 자료형만</strong> 담을 수 있고, 범위를 벗어나도 <strong>알아서 막아 주지 않는다</strong>.</p>
+<div class="sec-label">SECTION 02</div><h2 id="_2">배열 선언</h2>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">int ary[5];</code></pre></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>부분</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>int</code></td>
+<td>요소 하나하나의 자료형</td>
+</tr>
+<tr>
+<td><code>ary</code></td>
+<td>배열 이름 (변수 이름 짓는 규칙과 같다)</td>
+</tr>
+<tr>
+<td><code>[5]</code></td>
+<td>요소 개수</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>int</code> 변수 5개를 한 줄로 만든 것과 같다. <code>int</code>는 4바이트니까 총 20바이트가 <strong>붙어서 한 덩어리로</strong> 잡힌다. 따로 만든 변수 5개는 메모리 여기저기에 흩어져 있을 수 있지만, 배열은 꼭 연속으로 붙어 있고 이름도 <code>ary</code> 하나다.</p>
+<p>배열을 이루는 칸 하나하나를 <strong>배열 요소</strong>(要素 · 전체를 이루는 낱낱의 것, element)라고 하고, 몇 번째 칸인지 나타내는 번호를 <strong>첨자</strong>(添字 · 덧붙인 글자, index)라고 한다. 요소는 <code>ary[2]</code>처럼 배열 이름 뒤에 대괄호와 첨자를 붙여서 쓰고, 그냥 <code>int</code> 변수랑 똑같이 쓰면 된다.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th><code>ary[0]</code></th>
+<th><code>ary[1]</code></th>
+<th><code>ary[2]</code></th>
+<th><code>ary[3]</code></th>
+<th><code>ary[4]</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1번째</td>
+<td>2번째</td>
+<td>3번째</td>
+<td>4번째</td>
+<td>5번째</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>첨자는 0부터 시작한다.</strong> 그래서 요소가 5개면 첨자는 0~4까지다. 마지막 요소는 <code>ary[5]</code>가 아니라 <code>ary[4]</code>.</p>
+<h3 id="_3">대괄호 숫자의 뜻이 두 가지다</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>언제</th>
+<th>예</th>
+<th>숫자의 뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>선언할 때</td>
+<td><code>int ary[5];</code></td>
+<td><strong>개수</strong>: 요소 5개를 만들어라</td>
+</tr>
+<tr>
+<td>사용할 때</td>
+<td><code>ary[0] = 10;</code></td>
+<td><strong>위치(첨자)</strong>: 0번 칸에 넣어라</td>
+</tr>
+</tbody>
+</table></div>
+<div class="sec-label">SECTION 03</div><h2 id="_4">배열 사용</h2>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int ary[5];                     // int형 요소 5개짜리 배열 선언
+
+    ary[0] = 10;                    // 첫 번째 요소에 10
+    ary[1] = 20;                    // 두 번째 요소에 20
+    ary[2] = ary[0] + ary[1];       // 세 번째 요소 = 10 + 20
+    scanf("%d", &amp;ary[3]);           // 네 번째 요소는 키보드로 입력
+
+    printf("%d\n", ary[2]);
+    printf("%d\n", ary[3]);
+    printf("%d\n", ary[4]);         // 값을 안 넣었으니 쓰레기 값
+
+    return 0;
+}</code></pre></div>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>50 (입력)
+30
+50
+-858993460</code></pre></div>
+<ul>
+<li><code>ary[0] = 10;</code>, <code>ary[1] = 20;</code>: 요소에 값 대입. 변수랑 똑같다.</li>
+<li><code>ary[2] = ary[0] + ary[1];</code>: 요소끼리 계산도 된다. 30이 들어간다.</li>
+<li><code>scanf("%d", &amp;ary[3]);</code>: 요소에 입력받을 때도 변수처럼 앞에 <code>&amp;</code>를 붙인다.</li>
+<li><code>ary[4]</code>: 아무것도 안 넣었으니 <strong>쓰레기 값</strong>이 나온다. 값은 컴퓨터마다 다르다(VS에서는 보통 -858993460).</li>
+</ul>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th><code>ary[0]</code></th>
+<th><code>ary[1]</code></th>
+<th><code>ary[2]</code></th>
+<th><code>ary[3]</code></th>
+<th><code>ary[4]</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10</td>
+<td>20</td>
+<td>30</td>
+<td>50</td>
+<td>? (쓰레기 값)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="_5">첨자가 범위를 벗어나면</h3>
+<p>요소가 5개인데 <code>ary[5]</code>를 쓰면, 배열 바로 옆의 <strong>배열이 아닌 메모리</strong>를 건드리게 된다. 거기 뭐가 있을지 모르니 결과도 예측할 수 없다. 문제는 컴파일러가 에러를 확실하게 잡아 주지 않는다는 것. 실행했을 때 이상해져서야 알게 되니까 버그 찾기가 어렵다. 반복문 조건을 <code>i &lt;= 5</code>로 쓰는 실수가 여기서 많이 나온다. 요소 개수가 5면 <code>i &lt; 5</code>.</p>
+<div class="sec-label">SECTION 04</div><h2 id="_6">배열 초기화</h2>
+<p>배열도 처음 만들면 쓰레기 값이 들어 있다. 원하는 값으로 시작하려면 <strong>선언하면서 중괄호 <code>{ }</code>로</strong> 값을 넣는다.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>방법</th>
+<th>코드</th>
+<th>결과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① 기본</td>
+<td><code>int ary[5] = {1, 2, 3, 4, 5};</code></td>
+<td>1 2 3 4 5</td>
+</tr>
+<tr>
+<td>② 값이 개수보다 적을 때</td>
+<td><code>int ary[5] = {1, 2, 3};</code></td>
+<td>1 2 3 <strong>0 0</strong> (남는 칸은 0)</td>
+</tr>
+<tr>
+<td>③ 전부 0으로</td>
+<td><code>int ary[1000] = {0};</code></td>
+<td>1000칸 전부 0</td>
+</tr>
+<tr>
+<td>④ 개수 생략</td>
+<td><code>int ary[] = {1, 2, 3};</code></td>
+<td>1 2 3 (값 개수만큼 <strong>3칸</strong>만 만들어짐)</td>
+</tr>
+<tr>
+<td>⑤ 다른 자료형</td>
+<td><code>double ary[5] = {1.0, 2.1, 3.2, 4.3, 5.4};</code><br><code>char ary[5] = {'a', 'p', 'p', 'l', 'e'};</code></td>
+<td>실수 배열은 실수로, char 배열은 문자로</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>값은 <strong>첫 번째 요소부터 차례로</strong> 들어간다.</li>
+<li>②번처럼 일부만 넣으면 나머지는 <strong>자동으로 0</strong>. ③번 <code>{0}</code>은 이 성질을 이용한 것이다.</li>
+<li>④번처럼 개수를 비우면 컴파일러가 값 개수를 세서 크기를 정한다. 그래서 <code>int ary[] = {1, 2, 3};</code>은 6칸이 아니라 <strong>3칸짜리</strong> 배열이다.</li>
+<li><code>char</code> 배열은 주로 문자열 저장에 쓴다. 자세한 건 08-2에서.</li>
+</ul>
+<h3 id="_7">초기화는 선언할 때 한 번만</h3>
+<p>중괄호로 한꺼번에 넣는 건 <strong>선언할 때만</strong> 된다. 이미 만든 배열에 나중에 <code>ary = {10, 20, 30, 40, 50};</code>처럼 쓰면 에러다. 그 뒤로는 요소마다 하나씩 대입해야 한다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">ary[0] = 10;
+ary[1] = 20;
+ary[2] = 30;
+ary[3] = 40;
+ary[4] = 50;</code></pre></div>
+<div class="sec-label">SECTION 05</div><h2 id="_8">배열과 반복문</h2>
+<p>점수 5개를 입력받는다면 이렇게 된다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">scanf("%d", &amp;score[0]);
+scanf("%d", &amp;score[1]);
+scanf("%d", &amp;score[2]);
+scanf("%d", &amp;score[3]);
+scanf("%d", &amp;score[4]);</code></pre></div>
+<p>잘 보면 <strong>바뀌는 건 첨자뿐</strong>이다. 그러니 첨자 자리에 반복문 변수 <code>i</code>를 넣으면 한 번에 끝난다. 배열은 반복문이랑 같이 쓸 때 진짜 쓸모가 있다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int score[5];                   // 다섯 과목 점수를 담을 배열
+    int i;                          // 반복 제어 변수
+    int total = 0;                  // 총점 (0으로 시작)
+    double avg;                     // 평균
+
+    for (i = 0; i &lt; 5; i++)         // i: 0 1 2 3 4
+    {
+        scanf("%d", &amp;score[i]);     // 점수 입력
+    }
+
+    for (i = 0; i &lt; 5; i++)
+    {
+        total += score[i];          // 총점에 하나씩 더하기
+    }
+    avg = total / 5.0;              // 평균 (5.0으로 나눠야 실수 나눗셈)
+
+    for (i = 0; i &lt; 5; i++)
+    {
+        printf("%5d", score[i]);    // 점수 출력
+    }
+    printf("\n");
+
+    printf("평균 : %.1lf\n", avg);
+
+    return 0;
+}</code></pre></div>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>80 95 77 84 100 (입력)
+   80   95   77   84  100
+평균 : 87.2</code></pre></div>
+<ul>
+<li><strong>입력</strong>: <code>i</code>가 0, 1, 2, 3, 4로 바뀌니까 <code>score[i]</code>가 <code>score[0]</code>부터 <code>score[4]</code>까지 차례로 가리킨다. 반복문 변수를 첨자로 쓰는 게 핵심.</li>
+<li><strong>총점</strong>: <code>total += score[i];</code>로 하나씩 <strong>누적</strong>(累積 · 포개어 쌓음)한다. <code>total</code>은 꼭 0으로 시작.</li>
+<li><strong>평균</strong>: <code>total / 5.0</code>. <code>total</code>이 <code>int</code>라서 <code>/ 5</code>로 나누면 정수 나눗셈이 돼서 87이 나온다. 5.0으로 나눠야 87.2.</li>
+<li><strong>출력</strong>: 입력처럼 반복문으로 <code>score[i]</code>를 찍는다. <code>%5d</code>는 5칸 잡고 오른쪽 정렬.</li>
+</ul>
+<p>변수 5개였다면 <code>total = score1 + score2 + score3 + score4 + score5;</code>처럼 써야 했을 거다. 5개는 할 만해도 100개, 1000개면 못 한다. 배열과 반복문을 쓰면 <strong>반복 횟수만 바꾸면</strong> 된다.</p>
+<div class="sec-label">SECTION 06</div><h2 id="sizeof">sizeof로 요소 개수 구하기</h2>
+<p>위 코드는 반복문마다 <code>5</code>를 직접 적었다. 나중에 과목이 7개로 늘면 <code>5</code>를 전부 찾아서 고쳐야 한다. 대신 <strong>요소 개수를 계산해서</strong> 쓰면 선언문만 고치면 된다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">sizeof(배열명) / sizeof(배열 요소)</code></pre></div>
+<p><code>sizeof</code>를 배열 이름에 쓰면 <strong>배열 전체 크기</strong>(바이트)가 나온다. 이걸 요소 하나 크기로 나누면 개수가 된다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">count = sizeof(score) / sizeof(score[0]);   // 20바이트 / 4바이트 = 5</code></pre></div>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int score[5];
+    int i;
+    int total = 0;
+    double avg;
+    int count;                                  // 요소 개수를 담을 변수
+
+    count = sizeof(score) / sizeof(score[0]);   // 20 / 4 = 5
+
+    for (i = 0; i &lt; count; i++)
+    {
+        scanf("%d", &amp;score[i]);
+    }
+
+    for (i = 0; i &lt; count; i++)
+    {
+        total += score[i];
+    }
+    avg = total / (double)count;                // int끼리 나누지 않게 형 변환
+
+    for (i = 0; i &lt; count; i++)
+    {
+        printf("%5d", score[i]);
+    }
+    printf("\n");
+
+    printf("평균 : %.1lf\n", avg);
+
+    return 0;
+}</code></pre></div>
+<ul>
+<li>반복문 조건을 전부 <code>i &lt; count</code>로 바꿨다. 이제 <code>int score[7];</code>로만 고치면 나머지는 알아서 7번 돈다.</li>
+<li>평균은 <code>total / (double)count</code>. <code>total</code>도 <code>count</code>도 <code>int</code>라 그냥 나누면 정수 나눗셈이 되니까 <code>(double)</code>로 형 변환해서 실수 나눗셈으로 만든다(4장 형 변환).</li>
+</ul>
+<div class="sec-label">SECTION 07</div><h2 id="08-1">08-1 정리</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>구분</th>
+<th>예</th>
+<th>기억할 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>선언</td>
+<td><code>int ary[5];</code></td>
+<td><code>int</code> 변수 5개를 한 번에 만든다</td>
+</tr>
+<tr>
+<td>요소 사용</td>
+<td><code>ary[0]</code> ~ <code>ary[4]</code></td>
+<td>첨자는 0부터 <code>개수 - 1</code>까지</td>
+</tr>
+<tr>
+<td>초기화</td>
+<td><code>int ary[5] = {1, 2, 3, 4, 5};</code></td>
+<td>선언할 때 중괄호로, 한 번만</td>
+</tr>
+<tr>
+<td>반복문</td>
+<td><code>for (i = 0; i &lt; 5; i++) ... ary[i]</code></td>
+<td>반복문 변수를 첨자로 쓴다</td>
+</tr>
+<tr>
+<td>개수 구하기</td>
+<td><code>sizeof(ary) / sizeof(ary[0])</code></td>
+<td>전체 크기 ÷ 요소 하나 크기</td>
+</tr>
+</tbody>
+</table></div>
+<div class="sec-label">SECTION 08</div><h2 id="08-1_1">08-1 확인 문제</h2>
+<h3 id="1">1. 설명대로 배열 선언하기</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>문제</th>
+<th>답</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① 정수 5개를 저장할 배열</td>
+<td><code>int num[5];</code></td>
+</tr>
+<tr>
+<td>② 실수 10개를 저장할 배열</td>
+<td><code>double num[10];</code></td>
+</tr>
+<tr>
+<td>③ 요소 개수가 3개인 int형 배열</td>
+<td><code>int num[3];</code></td>
+</tr>
+<tr>
+<td>④ 첨자의 최댓값이 4인 char형 배열</td>
+<td><code>char num[5];</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>④번이 함정이다. 첨자 최댓값이 4라는 건 첨자가 0, 1, 2, 3, 4라는 뜻이니까 <strong>요소는 5개</strong>다. <code>char num[4]</code>로 쓰면 첨자가 3까지밖에 없다. "첨자 최댓값 + 1 = 요소 개수".</p>
+<h3 id="2">2. 그림처럼 선언하고 초기화하기</h3>
+<p>그림은 <code>int</code> 6칸에 <code>1 2 3 0 0 0</code>이 들어 있는 모양이다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">int ary[6] = {1, 2, 3};     // 앞 3칸만 넣으면 나머지 3칸은 자동으로 0</code></pre></div>
+<p><code>int ary[] = {1, 2, 3};</code>으로 쓰면 안 된다. 개수를 비우면 값 개수만큼 <strong>3칸</strong>만 만들어져서 뒤의 0 세 칸이 없다. 0까지 있는 6칸이 필요하니 <code>[6]</code>을 꼭 적어야 한다. (<code>sizeof</code>로 재 보면 <code>[6]</code>은 6칸, <code>[]</code>은 3칸으로 나온다.)</p>
+<h3 id="3-a-b">3. A 배열 값을 반복해서 B 배열 채우기</h3>
+<p><code>A</code>는 <code>1 2 3</code> 세 칸, <code>B</code>는 열 칸이다. <code>B</code>를 <code>1 2 3 1 2 3 1 2 3 1</code>로 채우는 문제.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int A[3] = { 1, 2, 3 };         // 초기화된 A 배열
+    int B[10];                      // 초기화되지 않은 B 배열
+    int i;
+
+    for (i = 0; i &lt; 10; i++)        // B의 요소 개수(10)만큼 반복
+    {
+        B[i] = A[i % 3];            // A의 첨자가 0 ~ 2를 돌도록 나머지 연산
+    }
+
+    for (i = 0; i &lt; 10; i++)
+    {
+        printf("%d ", B[i]);        // B 배열 출력
+    }
+    printf("\n");
+
+    return 0;
+}</code></pre></div>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>1 2 3 1 2 3 1 2 3 1</code></pre></div>
+<p>핵심은 <code>B[i] = A[i % 3];</code> 한 줄이다. 아래에서 자세히 풀어 본다.</p>
+<div class="sec-label">SECTION 09</div><h2 id="bi-ai-3">나머지 연산으로 첨자 돌리기: <code>B[i] = A[i % 3]</code></h2>
+<h3 id="_9">문제가 뭐냐면</h3>
+<p><code>B</code>는 첨자가 0~9까지 10칸이라 <code>i</code>를 0부터 9까지 돌리면 된다. 그런데 <code>A</code>는 첨자가 <strong>0, 1, 2 세 개뿐</strong>이다. <code>A[i]</code>라고 쓰면 <code>i</code>가 3이 되는 순간 <code>A[3]</code>, <code>A[4]</code> … 처럼 <strong>범위를 벗어난다.</strong> 그래서 <code>i</code>가 아무리 커져도 <code>A</code>의 첨자는 <strong>0, 1, 2 안에서만 빙글빙글 돌게</strong> 만들어야 한다. 그걸 해 주는 게 <code>% 3</code>이다.</p>
+<h3 id="_10">나머지(%) 다시 보기</h3>
+<p><code>a % b</code>는 <strong>a를 b로 나눈 나머지</strong>다. 몫이 아니라 나누고 <strong>남는 수</strong>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>식</th>
+<th>나눗셈</th>
+<th>나머지</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0 % 3</code></td>
+<td>0 = 3 × 0 + <strong>0</strong></td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>1 % 3</code></td>
+<td>1 = 3 × 0 + <strong>1</strong></td>
+<td>1</td>
+</tr>
+<tr>
+<td><code>2 % 3</code></td>
+<td>2 = 3 × 0 + <strong>2</strong></td>
+<td>2</td>
+</tr>
+<tr>
+<td><code>3 % 3</code></td>
+<td>3 = 3 × 1 + <strong>0</strong></td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>4 % 3</code></td>
+<td>4 = 3 × 1 + <strong>1</strong></td>
+<td>1</td>
+</tr>
+<tr>
+<td><code>5 % 3</code></td>
+<td>5 = 3 × 1 + <strong>2</strong></td>
+<td>2</td>
+</tr>
+</tbody>
+</table></div>
+<p>헷갈리기 쉬운 게 <code>1 % 3</code>이랑 <code>2 % 3</code>이다. 1을 3으로 나누면 몫은 0이고 1이 <strong>그대로 남는다</strong>. 그래서 <code>1 % 3</code>은 0이 아니라 <strong>1</strong>, <code>2 % 3</code>은 <strong>2</strong>다. <strong>나누는 수보다 작은 수를 나누면 나머지는 자기 자신</strong>이라고 기억하면 된다.</p>
+<p>그리고 3으로 나눈 나머지는 <strong>0, 1, 2 중 하나만</strong> 나올 수 있다. 3 이상이 남으면 한 번 더 나눠지니까. 이게 핵심이다. <strong><code>% 3</code>을 하면 결과가 무조건 0~2 사이</strong>, 딱 <code>A</code>의 첨자 범위다.</p>
+<h3 id="i-0-9">i가 0부터 9까지 갈 때</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th><code>i</code></th>
+<th><code>i % 3</code></th>
+<th><code>B[i] = A[i % 3]</code></th>
+<th>들어가는 값</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td><code>B[0] = A[0]</code></td>
+<td>1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td><code>B[1] = A[1]</code></td>
+<td>2</td>
+</tr>
+<tr>
+<td>2</td>
+<td>2</td>
+<td><code>B[2] = A[2]</code></td>
+<td>3</td>
+</tr>
+<tr>
+<td>3</td>
+<td>0</td>
+<td><code>B[3] = A[0]</code></td>
+<td>1</td>
+</tr>
+<tr>
+<td>4</td>
+<td>1</td>
+<td><code>B[4] = A[1]</code></td>
+<td>2</td>
+</tr>
+<tr>
+<td>5</td>
+<td>2</td>
+<td><code>B[5] = A[2]</code></td>
+<td>3</td>
+</tr>
+<tr>
+<td>6</td>
+<td>0</td>
+<td><code>B[6] = A[0]</code></td>
+<td>1</td>
+</tr>
+<tr>
+<td>7</td>
+<td>1</td>
+<td><code>B[7] = A[1]</code></td>
+<td>2</td>
+</tr>
+<tr>
+<td>8</td>
+<td>2</td>
+<td><code>B[8] = A[2]</code></td>
+<td>3</td>
+</tr>
+<tr>
+<td>9</td>
+<td>0</td>
+<td><code>B[9] = A[0]</code></td>
+<td>1</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>B</code> 쪽 첨자(<code>i</code>)는 0→9로 쭉 늘어나고, <code>A</code> 쪽 첨자(<code>i % 3</code>)는 0→1→2→0→1→2…로 <strong>돌아간다.</strong> 그래서 <code>A</code>의 1 2 3이 계속 반복돼서 <code>B</code>에 채워진다.</p>
+<h3 id="_11">시계랑 똑같다</h3>
+<p>시계는 12시 다음에 13시가 아니라 다시 1시로 돌아간다. 요일도 일요일 다음은 다시 월요일. 이렇게 <strong>끝까지 가면 처음으로 돌아가는 것</strong>을 만들 때 나머지 연산을 쓴다. <code>% 3</code>은 "0, 1, 2 세 칸짜리 시계"라고 생각하면 된다.</p>
+<p>일반화하면, 길이가 <code>n</code>인 배열을 반복해서 쓰고 싶으면 <code>배열[i % n]</code>. 그래서 <code>A</code>가 4칸이었다면 <code>A[i % 4]</code>가 된다.</p>
+<h3 id="_12">내 풀이에서 고칠 점</h3>
+<ul>
+<li><code>B[i] = A[i % 3];</code> 이 줄은 맞게 썼다. 메모에서 <code>1 % 3 = 0</code>, <code>2 % 3 = 1</code>로 계산했던 건 틀렸다. 위 표처럼 <code>1 % 3 = 1</code>, <code>2 % 3 = 2</code>다.</li>
+<li>출력하는 반복문에서 <code>for (i = 0; i &lt; 10; i++);</code>처럼 <strong>괄호 뒤에 세미콜론</strong>을 붙였다. 이러면 반복문이 빈 문장을 10번 돌고 끝나서, 아래 <code>printf</code>는 반복문과 상관없이 <strong>딱 한 번</strong>, 그것도 <code>i</code>가 10일 때 실행된다. <code>B[10]</code>은 범위를 벗어난 칸이라 이상한 값이 찍힌다. (6장 반복문에서 자주 하는 실수 1번)</li>
+<li>출력할 때 <code>printf("%d ", B[i]);</code>처럼 <code>%d</code> 뒤에 공백을 넣어야 숫자가 <code>1 2 3</code>처럼 띄어져서 나온다.</li>
+</ul>
+<div class="summary"><div class="q">&ldquo;</div><div><div class="label">ONE-LINE SUMMARY</div><p>배열은 같은 자료형 여러 개를 이름 하나로 묶은 것이고, 첨자는 0부터 <code>개수 - 1</code>까지이며, 반복문 변수를 첨자로 써서 처리하고, 요소 개수는 <code>sizeof(배열) / sizeof(배열[0])</code>로 구한다.</p></div></div>
+    </article>
+    <div class="pager"><a class="prev" href="../ch07/">← 07 함수</a></div>
+  </main>
+</div>
+<footer class="foot"><div class="wrap"><span>혼자 공부하는 C언어 · 개인 학습 노트</span><span>예제 코드는 직접 컴파일해서 확인했습니다</span></div></footer>
+<script src="../assets/main.js?v=2"></script>
+</body>
+</html>
