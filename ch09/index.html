@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>09 포인터 · 혼공C NOTES</title>
+<meta name="description" content="혼자 공부하는 C언어를 공부하며 정리한 노트">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@700;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css?v=2">
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+  <a class="brand" href="../">혼공C NOTES</a>
+  <nav class="topnav"><a href="../">INDEX</a><a href="https://github.com/Leedonggeon123/C_STUDY" target="_blank" rel="noopener">GITHUB ↗</a></nav>
+</div></header>
+<div class="wrap chapter">
+  <aside class="side">
+    <div class="bignum">09</div>
+    <h1>포인터</h1>
+    <p class="desc">메모리 주소, 주소 연산자 &, 포인터 선언, 간접 참조 연산자 *, const 포인터를 쓰는 이유</p>
+    <div class="toc-label">IN THIS CHAPTER</div>
+    <nav class="toc"><a href="#_1">포인터가 왜 필요한가</a><a href="#_2">메모리 주소</a><a href="#_3">주소 연산자 &amp;</a><a href="#_4">포인터 선언과 사용</a><a href="#_6">간접 참조 연산자 *</a><a href="#_8">포인터 여러 개 쓰기</a><a href="#const">const를 사용한 포인터</a><a href="#_10">마무리</a><a href="#_11">확인 문제</a></nav>
+  </aside>
+  <main class="content">
+    <article class="prose">
+<div class="sec-label">SECTION 01</div><h2 id="_1">포인터가 왜 필요한가</h2>
+<p>지금까지 변수는 <strong>선언된 블록(중괄호) 안에서만</strong> 쓸 수 있었다. 7장 함수에서 <code>main</code>에 있는 변수를 다른 함수가 직접 건드릴 수 없었던 것도 이 때문이다.</p>
+<p><strong>포인터</strong>(pointer · 가리키는 것)는 이 벽을 넘는 방법이다. 변수 <strong>이름</strong> 대신 변수가 있는 <strong>메모리 위치(주소)</strong>를 알고 있으면, 블록 밖에서도 그 변수를 찾아가 쓸 수 있다.</p>
+<p><strong>한 줄 요약</strong>: 변수를 쓰는 방법이 하나 더 생긴 것이다. ① 이름으로 쓰기(<code>a</code>) ② 주소로 찾아가서 쓰기(<code>*pa</code>).</p>
+<div class="sec-label">SECTION 02</div><h2 id="_2">메모리 주소</h2>
+<p>메모리는 <strong>1바이트마다 번호</strong>가 붙어 있다. 이 번호가 <strong>주소</strong>(住所 · 사는 곳, address)다. 아파트 호수라고 생각하면 된다.</p>
+<p><code>int a;</code>를 선언하면 <code>int</code>는 4바이트니까 칸 4개를 차지한다. 예를 들어 100번부터 잡혔다면 100~103번이 <code>a</code>의 자리다.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>100</th>
+<th>101</th>
+<th>102</th>
+<th>103</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a</td>
+<td>a</td>
+<td>a</td>
+<td>a</td>
+</tr>
+</tbody>
+</table></div>
+<p>이때 <code>a</code>의 주소는 <strong>시작 주소인 100</strong>이다. 몇 칸을 쓰는지는 자료형(<code>int</code> → 4칸)으로 알 수 있으니까 시작 위치만 알면 된다.</p>
+<div class="sec-label">SECTION 03</div><h2 id="_3">주소 연산자 &amp;</h2>
+<p>변수 앞에 <code>&amp;</code>를 붙이면 그 변수의 <strong>시작 주소</strong>가 나온다. <code>scanf("%d", &amp;a);</code>에서 쓰던 그 <code>&amp;</code>다. scanf에게 "여기 저장해 줘" 하고 주소를 알려준 것이었다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int a;
+    double b;
+    char c;
+
+    printf("int형 변수의 주소 : %p\n", &amp;a);
+    printf("double형 변수의 주소 : %p\n", &amp;b);
+    printf("char형 변수의 주소 : %p\n", &amp;c);
+
+    return 0;
+}</code></pre></div>
+<p>책은 <code>%u</code>(10진수)로 찍었고, 위 코드는 <code>%p</code>로 찍었다. <strong><code>%p</code>는 주소를 16진수로 보여 준다.</strong> <code>000000A3B71EFC34</code> 같은 값이 나오는데, 이걸 10진수로 바꿀 필요는 없다. 주소 값 자체는 실행할 때마다 바뀌고, 중요한 건 <strong>"변수마다 자리가 있고 &amp;로 그 자리를 알 수 있다"</strong>는 것뿐이다.</p>
+<p><strong>알아 둘 것</strong>: 변수가 선언 순서대로 붙어서 잡힌다는 보장은 없다. 위치는 컴파일러가 알아서 정한다.</p>
+<div class="sec-label">SECTION 04</div><h2 id="_4">포인터 선언과 사용</h2>
+<p>주소를 <strong>저장하는 변수</strong>가 포인터다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int a;          // 일반 변수
+    int *pa;        // 포인터 선언
+
+    pa = &amp;a;        // pa에 a의 주소를 저장 → pa가 a를 가리킨다
+    *pa = 10;       // pa가 가리키는 곳(a)에 10 저장
+
+    printf("포인터로 a 값 출력 : %d\n", *pa);
+    printf("변수명으로 a 값 출력 : %d\n", a);
+
+    return 0;
+}</code></pre></div>
+<p>실행 결과</p>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>포인터로 a 값 출력 : 10
+변수명으로 a 값 출력 : 10</code></pre></div>
+<h3 id="_5">선언하는 법: 자료형 *이름;</h3>
+<p><code>int *pa;</code>에서 <strong><code>int</code>는 pa 자신의 자료형이 아니라 pa가 가리킬 변수의 자료형</strong>이다. "int 변수의 주소를 담는 포인터"라는 뜻이다. 그래서 <code>double</code> 변수를 가리키려면 <code>double *pd;</code>로 선언해야 한다.</p>
+<p><code>pa = &amp;a;</code>를 하면 <code>pa</code> 안에는 100(a의 주소)이 들어간다. 이걸 그림으로 그리면 화살표로 표시하고 <strong>"pa가 a를 가리킨다"</strong>라고 말한다.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>pa</th>
+<th></th>
+<th>a (100~103)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>100</td>
+<td>→</td>
+<td>10</td>
+</tr>
+</tbody>
+</table></div>
+<div class="sec-label">SECTION 05</div><h2 id="_6">간접 참조 연산자 *</h2>
+<p><strong>간접 참조</strong>(間接參照 · 사이에 무언가를 두고 찾아가 씀, indirection): 변수 이름으로 바로 쓰는 게 아니라, <strong>포인터에 적힌 주소를 따라가서</strong> 쓰는 것이다. 이때 쓰는 <code>*</code>를 간접 참조 연산자(또는 포인터 연산자)라고 한다.</p>
+<p><strong>핵심 공식</strong>: <code>pa = &amp;a;</code> 를 해 둔 상태라면 <strong><code>*pa</code>는 <code>a</code>랑 완전히 똑같다.</strong></p>
+<p>그래서 <code>a</code>를 쓰던 자리에 <code>*pa</code>를 넣어도 된다.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>위치</th>
+<th><code>*pa</code>의 역할</th>
+<th>예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>=</code> 왼쪽</td>
+<td>값을 <strong>넣는 곳</strong> (a라는 저장 공간)</td>
+<td><code>*pa = 10;</code> → a에 10 저장</td>
+</tr>
+<tr>
+<td><code>=</code> 오른쪽</td>
+<td>값을 <strong>꺼내 씀</strong> (a에 든 값)</td>
+<td><code>b = *pa;</code> → a의 값을 b에</td>
+</tr>
+</tbody>
+</table></div>
+<p>scanf도 마찬가지다. <code>scanf("%d", &amp;a);</code>와 <code>scanf("%d", pa);</code>는 같은 뜻이다. <code>pa</code>에 이미 a의 주소가 들어 있으니까 <code>&amp;</code>를 붙이지 않는다.</p>
+<h3 id="_7">별표 * 가 세 군데서 쓰인다</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>쓰는 곳</th>
+<th>예</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>선언할 때</td>
+<td><code>int *pa;</code></td>
+<td>"pa는 포인터다"라는 <strong>표시(기호)</strong></td>
+</tr>
+<tr>
+<td>선언 뒤 사용할 때</td>
+<td><code>*pa = 10;</code></td>
+<td>가리키는 곳으로 <strong>찾아가라</strong>(간접 참조)</td>
+</tr>
+<tr>
+<td>두 값 사이</td>
+<td><code>a * b</code></td>
+<td>곱하기</td>
+</tr>
+</tbody>
+</table></div>
+<p>선언할 때의 <code>*</code>는 연산자가 아니라 그냥 표시라서, <code>int* pa</code>라고 붙여 써도 상관없다.</p>
+<div class="sec-label">SECTION 06</div><h2 id="_8">포인터 여러 개 쓰기</h2>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int a = 10, b = 15, total;
+    double avg;
+    int *pa, *pb;           // 포인터 두 개 선언
+    int *pt = &amp;total;       // 선언하면서 바로 주소 저장
+    double *pg = &amp;avg;      // double 변수는 double 포인터로
+
+    pa = &amp;a;
+    pb = &amp;b;
+
+    *pt = *pa + *pb;        // total = a + b; 와 같다
+    *pg = *pt / 2.0;        // avg = total / 2.0; 과 같다
+
+    printf("두 정수의 값 : %d, %d\n", *pa, *pb);
+    printf("두 정수의 합 : %d\n", *pt);
+    printf("두 정수의 평균 : %.1lf\n", *pg);
+
+    return 0;
+}</code></pre></div>
+<p>실행 결과</p>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>두 정수의 값 : 10, 15
+두 정수의 합 : 25
+두 정수의 평균 : 12.5</code></pre></div>
+<p><code>a, b, total, avg</code> 주소가 100, 200, 300, 400번이라면 이렇게 된다.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>포인터</th>
+<th>안에 든 값</th>
+<th>가리키는 변수</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pa</code></td>
+<td>100</td>
+<td><code>a</code></td>
+</tr>
+<tr>
+<td><code>pb</code></td>
+<td>200</td>
+<td><code>b</code></td>
+</tr>
+<tr>
+<td><code>pt</code></td>
+<td>300</td>
+<td><code>total</code></td>
+</tr>
+<tr>
+<td><code>pg</code></td>
+<td>400</td>
+<td><code>avg</code> (double이라 400~407, 8칸)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>주의 1: 별표는 포인터마다 붙인다</strong></p>
+<ul>
+<li><code>int *pa, *pb;</code> → 둘 다 포인터</li>
+<li><code>int *pa, pb;</code> → <strong>pa만 포인터</strong>, pb는 그냥 int 변수</li>
+</ul>
+<p><strong>주의 2: 자료형을 맞춘다</strong></p>
+<p><code>double</code> 변수 <code>avg</code>의 주소는 <code>double *</code>에 넣어야 한다. <code>int *</code>에 넣으면 4칸만 읽어서 엉뚱한 값이 나온다.</p>
+<div class="sec-label">SECTION 07</div><h2 id="const">const를 사용한 포인터</h2>
+<p><strong>const</strong>(constant · 변하지 않는): 변수 앞에 붙이면 그 변수를 상수처럼 못 바꾸게 만드는 예약어다. 그런데 포인터에 붙이면 뜻이 살짝 다르다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int a = 10, b = 20;
+    const int *pa = &amp;a;     // pa는 a를 가리킨다 (const 포인터)
+
+    printf("변수 a 값 : %d\n", *pa);
+    pa = &amp;b;                // 다른 변수를 가리키게 바꿈 → 된다
+    printf("변수 b 값 : %d\n", *pa);
+    pa = &amp;a;
+    a = 20;                 // a를 이름으로 직접 바꿈 → 된다
+    printf("변수 a 값 : %d\n", *pa);
+
+    return 0;
+}</code></pre></div>
+<p>실행 결과</p>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>변수 a 값 : 10
+변수 b 값 : 20
+변수 a 값 : 20</code></pre></div>
+<p>여기서 <code>*pa = 20;</code>이라고 쓰면 컴파일 에러가 난다.</p>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>error: assignment of read-only location '*pa'    (gcc)
+error C2166: l-value가 const 개체를 지정합니다.   (VC++)</code></pre></div>
+<h3 id="const_1">const 포인터, 이렇게 이해하면 쉽다</h3>
+<p><code>const int *pa</code>는 <strong>"pa로는 읽기만 해라"</strong>라는 뜻이다. 막히는 건 딱 하나, <strong>pa를 통해서 값을 바꾸는 것</strong>뿐이다.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>해 본 것</th>
+<th>코드</th>
+<th>결과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>pa로 값 읽기</td>
+<td><code>printf("%d", *pa);</code></td>
+<td>된다</td>
+</tr>
+<tr>
+<td>pa가 다른 변수를 가리키게 하기</td>
+<td><code>pa = &amp;b;</code></td>
+<td>된다</td>
+</tr>
+<tr>
+<td>a를 이름으로 직접 바꾸기</td>
+<td><code>a = 20;</code></td>
+<td>된다</td>
+</tr>
+<tr>
+<td><strong>pa로 값 바꾸기</strong></td>
+<td><code>*pa = 20;</code></td>
+<td><strong>에러</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>헷갈리는 이유는 보통 <code>const</code>가 "포인터 자체를 고정"한다고 생각해서다. 그런데 아니다. <code>const</code>가 붙은 건 <code>int</code> 쪽, 즉 <strong>가리키는 값</strong>이다. <code>const int *pa</code>를 앞에서부터 읽으면 "<strong>상수 int</strong>를 가리키는 포인터"가 된다. pa 입장에서는 가리키는 값이 상수처럼 보이니까 못 바꾸는 것이다. a가 진짜 상수가 된 건 아니라서 <code>a = 20;</code>은 된다.</p>
+<p><strong>비유</strong>: 친구한테 내 집 주소를 알려 주면서 "구경만 하고 물건은 건드리지 마"라고 한 것이다. 친구(pa)는 우리 집에 와서 볼 수는 있고, 다른 집에 놀러 갈 수도 있다. 하지만 우리 집 물건을 바꿀 수는 없다. 물론 집주인(a)은 자기 물건을 마음대로 바꿀 수 있다.</p>
+<h3 id="_9">그럼 왜 쓰나?</h3>
+<p>이 예제만 보면 쓸 이유가 없어 보인다. 내가 안 바꾸면 되니까. const 포인터가 진짜 쓸모 있는 곳은 <strong>함수에 주소를 넘길 때</strong>다.</p>
+<p>함수에 주소를 넘기면 그 함수는 원래 변수를 마음대로 바꿀 수 있게 된다. 그런데 "값을 보여주기만 하는 함수"라면 바뀌면 안 된다. 이럴 때 매개변수를 <code>const</code>로 선언해 두면 <strong>실수로라도 바꾸는 코드를 쓰면 컴파일러가 막아 준다.</strong></p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+
+void show(const int *p)         // 읽기만 하겠다고 약속
+{
+    printf("받은 값 : %d\n", *p);
+    // *p = 0;  ← 이렇게 쓰면 컴파일 에러로 막힌다
+}
+
+int main(void)
+{
+    int money = 5000;
+
+    show(&amp;money);               // 주소를 넘겨도 안심
+    printf("내 돈 : %d\n", money);
+
+    return 0;
+}</code></pre></div>
+<p>실행 결과</p>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>받은 값 : 5000
+내 돈 : 5000</code></pre></div>
+<p>정리하면 이유는 두 가지다.</p>
+<ol>
+<li><strong>원본 보호</strong>: 주소를 받은 함수가 원래 값을 망가뜨리지 못하게 막는다.</li>
+<li><strong>약속 표시</strong>: 함수 선언만 봐도 "이 함수는 값을 안 바꾼다"는 걸 알 수 있다.</li>
+</ol>
+<p>대표적인 예가 <strong>문자열 상수</strong>를 받는 함수다. 문자열 상수는 바뀌면 안 되니까, 그걸 받는 매개변수에 <code>const</code>를 붙인다. 문자열과 포인터는 12장에서 자세히 나온다.</p>
+<p><strong>참고</strong>: <code>int * const pa</code>처럼 <code>*</code> 뒤에 const를 붙이면 반대로 <strong>pa 자체(가리키는 대상)가 고정</strong>된다. 위치에 따라 뜻이 바뀌는데, 지금은 "<code>const int *</code> = 읽기 전용"만 기억하면 된다.</p>
+<div class="sec-label">SECTION 08</div><h2 id="_10">마무리</h2>
+<p><strong>3가지 핵심</strong></p>
+<ul>
+<li>포인터는 메모리를 쓰는 또 다른 방법이다.</li>
+<li>주소 연산자 <code>&amp;</code>로 변수가 있는 메모리 위치(시작 주소)를 알 수 있다.</li>
+<li>포인터가 가리키는 변수를 쓸 때는 간접 참조 연산자 <code>*</code>를 쓴다.</li>
+</ul>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>구분</th>
+<th>사용 예</th>
+<th>기능</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>주소 연산자</td>
+<td><code>&amp;a</code></td>
+<td>변수의 시작 주소를 구한다</td>
+</tr>
+<tr>
+<td>포인터</td>
+<td><code>char *pc;</code> <code>int *pi;</code> <code>double *pd;</code></td>
+<td>주소를 저장하는 변수, 가리킬 자료형을 붙여 선언</td>
+</tr>
+<tr>
+<td>간접 참조 연산자</td>
+<td><code>*pi = 10;</code></td>
+<td>포인터가 가리키는 변수를 쓴다</td>
+</tr>
+</tbody>
+</table></div>
+<div class="sec-label">SECTION 09</div><h2 id="_11">확인 문제</h2>
+<p>세 문제 모두 맞았다.</p>
+<p><strong>1. 각 변수의 주소를 저장할 포인터 선언 (이름은 p)</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>변수</th>
+<th>포인터</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>char ch;</code></td>
+<td><code>char *p;</code></td>
+</tr>
+<tr>
+<td><code>int in;</code></td>
+<td><code>int *p;</code></td>
+</tr>
+<tr>
+<td><code>double db;</code></td>
+<td><code>double *p;</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>가리킬 변수의 자료형을 그대로 앞에 쓰면 된다.</p>
+<p><strong>2. 주소와 간접 참조 수식의 결과</strong></p>
+<p><code>ch</code>는 100(1칸), <code>in</code>은 101~104(4칸), <code>db</code>는 105~112(8칸)에 있다.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>수식</th>
+<th><code>&amp;ch</code></th>
+<th><code>&amp;in</code></th>
+<th><code>&amp;db</code></th>
+<th><code>*&amp;ch</code></th>
+<th><code>*&amp;in</code></th>
+<th><code>*&amp;db</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>결과</td>
+<td>100</td>
+<td>101</td>
+<td>105</td>
+<td>'A'</td>
+<td>10</td>
+<td>3.4</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>*&amp;in</code>은 "in의 주소로 찾아가라"니까 결국 <code>in</code> 그 자체다. <strong><code>*</code>와 <code>&amp;</code>는 서로 반대라서 붙어 있으면 지워진다</strong>고 생각하면 편하다.</p>
+<p><strong>3. 실행 결과</strong></p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">int a = 10;
+int *p = &amp;a;
+*p = 20;
+printf("%d", a);</code></pre></div>
+<p>답: <code>20</code>. <code>*p</code>는 <code>a</code>와 같으니까 <code>*p = 20;</code>은 <code>a = 20;</code>과 똑같다.</p>
+    </article>
+    <div class="pager"><a class="prev" href="../ch08/">← 08 배열</a></div>
+  </main>
+</div>
+<footer class="foot"><div class="wrap"><span>혼자 공부하는 C언어 · 개인 학습 노트</span><span>예제 코드는 직접 컴파일해서 확인했습니다</span></div></footer>
+<script src="../assets/main.js?v=2"></script>
+</body>
+</html>
