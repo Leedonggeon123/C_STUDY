@@ -19,9 +19,9 @@
   <aside class="side">
     <div class="bignum">09</div>
     <h1>포인터</h1>
-    <p class="desc">메모리 주소, 주소 연산자 &, 포인터 선언, 간접 참조 연산자 *, const 포인터를 쓰는 이유</p>
+    <p class="desc">주소 연산자 &, 간접 참조 연산자 *, const 포인터, 주소와 포인터의 차이, 포인터 크기와 대입 규칙, swap 함수</p>
     <div class="toc-label">IN THIS CHAPTER</div>
-    <nav class="toc"><a href="#_1">포인터가 왜 필요한가</a><a href="#_2">메모리 주소</a><a href="#_3">주소 연산자 &amp;</a><a href="#_4">포인터 선언과 사용</a><a href="#_6">간접 참조 연산자 *</a><a href="#_8">포인터 여러 개 쓰기</a><a href="#const">const를 사용한 포인터</a><a href="#_10">마무리</a><a href="#_11">확인 문제</a></nav>
+    <nav class="toc"><a href="#_1">포인터가 왜 필요한가</a><a href="#_2">메모리 주소</a><a href="#_3">주소 연산자 &amp;</a><a href="#_4">포인터 선언과 사용</a><a href="#_6">간접 참조 연산자 *</a><a href="#_8">포인터 여러 개 쓰기</a><a href="#const">const를 사용한 포인터</a><a href="#9-1">9-1 마무리</a><a href="#9-1_1">9-1 확인 문제</a><a href="#_10">주소와 포인터의 차이</a><a href="#_11">주소와 포인터의 크기</a><a href="#_12">포인터의 대입 규칙</a><a href="#_14">포인터를 사용하는 이유</a><a href="#swap">두 변수의 값 바꾸기 (swap)</a><a href="#9-2">9-2 마무리</a><a href="#9-2_1">9-2 확인 문제</a><a href="#_16">도전 실전 예제: 미니 정렬 프로그램</a></nav>
   </aside>
   <main class="content">
     <article class="prose">
@@ -318,7 +318,7 @@ int main(void)
 </ol>
 <p>대표적인 예가 <strong>문자열 상수</strong>를 받는 함수다. 문자열 상수는 바뀌면 안 되니까, 그걸 받는 매개변수에 <code>const</code>를 붙인다. 문자열과 포인터는 12장에서 자세히 나온다.</p>
 <p><strong>참고</strong>: <code>int * const pa</code>처럼 <code>*</code> 뒤에 const를 붙이면 반대로 <strong>pa 자체(가리키는 대상)가 고정</strong>된다. 위치에 따라 뜻이 바뀌는데, 지금은 "<code>const int *</code> = 읽기 전용"만 기억하면 된다.</p>
-<div class="sec-label">SECTION 08</div><h2 id="_10">마무리</h2>
+<div class="sec-label">SECTION 08</div><h2 id="9-1">9-1 마무리</h2>
 <p><strong>3가지 핵심</strong></p>
 <ul>
 <li>포인터는 메모리를 쓰는 또 다른 방법이다.</li>
@@ -351,7 +351,7 @@ int main(void)
 </tr>
 </tbody>
 </table></div>
-<div class="sec-label">SECTION 09</div><h2 id="_11">확인 문제</h2>
+<div class="sec-label">SECTION 09</div><h2 id="9-1_1">9-1 확인 문제</h2>
 <p>세 문제 모두 맞았다.</p>
 <p><strong>1. 각 변수의 주소를 저장할 포인터 선언 (이름은 p)</strong></p>
 <div class="table-wrap"><table>
@@ -410,6 +410,521 @@ int *p = &amp;a;
 *p = 20;
 printf("%d", a);</code></pre></div>
 <p>답: <code>20</code>. <code>*p</code>는 <code>a</code>와 같으니까 <code>*p = 20;</code>은 <code>a = 20;</code>과 똑같다.</p>
+<div class="sec-label">SECTION 10</div><h2 id="_10">주소와 포인터의 차이</h2>
+<p>9-2는 포인터를 더 정확히 이해하는 파트다. 먼저 <strong>주소</strong>와 <strong>포인터</strong>를 구분해야 한다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">int a, b;
+int *p;
+p = &amp;a;     // p가 a를 가리킨다
+p = &amp;b;     // 이제 p가 b를 가리킨다</code></pre></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>주소 (<code>&amp;a</code>)</th>
+<th>포인터 (<code>p</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>정체</td>
+<td>변수가 놓인 위치 <strong>값</strong></td>
+<td>주소를 담는 <strong>변수</strong></td>
+</tr>
+<tr>
+<td>바꿀 수 있나</td>
+<td>못 바꾼다. 실행 중엔 고정</td>
+<td>바꿀 수 있다. 다른 주소를 넣으면 됨</td>
+</tr>
+<tr>
+<td>한마디로</td>
+<td><strong>상수</strong></td>
+<td><strong>변수</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>a</code>의 집은 100번지에서 안 움직인다. 그래서 <code>&amp;a = &amp;b;</code> 같은 건 에러다. 반면 <code>p</code>는 변수라서 오늘은 a를, 내일은 b를 가리킬 수 있다.</p>
+<p><strong>두 포인터가 같은 변수를 가리킬 수도 있다</strong></p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">int a;
+int *pa, *pb;
+pa = pb = &amp;a;       // 둘 다 a의 주소(100)를 저장
+*pa = 10;           // a에 10
+printf("%d", *pb);  // 10 출력</code></pre></div>
+<p><code>pa</code>와 <code>pb</code> 둘 다 a를 가리키니까 어느 쪽으로 찾아가도 같은 a다.</p>
+<div class="sec-label">SECTION 11</div><h2 id="_11">주소와 포인터의 크기</h2>
+<p>포인터도 메모리를 차지하는 변수니까 크기가 있다. 핵심은 이거다.</p>
+<p><strong>포인터의 크기는 가리키는 자료형과 상관없이 모두 같다.</strong> (64비트 환경에서는 보통 8바이트, 32비트면 4바이트)</p>
+<p>이유는 간단하다. 포인터에 들어가는 건 <strong>주소 하나</strong>이고, 주소는 char 변수의 것이든 double 변수의 것이든 길이가 같기 때문이다. 아파트 101호든 1205호든 "호수"를 적는 칸 크기는 같은 것과 같다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    char ch;
+    int in;
+    double db;
+
+    char *pc = &amp;ch;
+    int *pi = &amp;in;
+    double *pd = &amp;db;
+
+    printf("char형 변수의 주소 크기 : %d\n", sizeof(&amp;ch));
+    printf("int형 변수의 주소 크기 : %d\n", sizeof(&amp;in));
+    printf("double형 변수의 주소 크기 : %d\n", sizeof(&amp;db));
+
+    printf("char * 포인터의 크기 : %d\n", sizeof(pc));
+    printf("int * 포인터의 크기 : %d\n", sizeof(pi));
+    printf("double * 포인터의 크기 : %d\n", sizeof(pd));
+
+    printf("char * 포인터가 가리키는 변수의 크기 : %d\n", sizeof(*pc));
+    printf("int * 포인터가 가리키는 변수의 크기 : %d\n", sizeof(*pi));
+    printf("double * 포인터가 가리키는 변수의 크기 : %d\n", sizeof(*pd));
+
+    return 0;
+}</code></pre></div>
+<p>실행 결과</p>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>char형 변수의 주소 크기 : 8
+int형 변수의 주소 크기 : 8
+double형 변수의 주소 크기 : 8
+char * 포인터의 크기 : 8
+int * 포인터의 크기 : 8
+double * 포인터의 크기 : 8
+char * 포인터가 가리키는 변수의 크기 : 1
+int * 포인터가 가리키는 변수의 크기 : 4
+double * 포인터가 가리키는 변수의 크기 : 8</code></pre></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>쓴 것</th>
+<th>뜻</th>
+<th>크기</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sizeof(&amp;ch)</code>, <code>sizeof(pc)</code></td>
+<td>주소, 포인터 자체</td>
+<td>전부 똑같다 (8)</td>
+</tr>
+<tr>
+<td><code>sizeof(*pc)</code></td>
+<td>찾아간 곳의 변수(char)</td>
+<td>1</td>
+</tr>
+<tr>
+<td><code>sizeof(*pi)</code></td>
+<td>찾아간 곳의 변수(int)</td>
+<td>4</td>
+</tr>
+<tr>
+<td><code>sizeof(*pd)</code></td>
+<td>찾아간 곳의 변수(double)</td>
+<td>8</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>별표가 있으면 "찾아간 변수"의 크기, 없으면 "포인터 자신"의 크기</strong>라고 기억하면 된다.</p>
+<div class="sec-label">SECTION 12</div><h2 id="_12">포인터의 대입 규칙</h2>
+<p>포인터는 크기가 다 같으니까 아무 포인터끼리 대입해도 될 것 같지만, 규칙이 있다.</p>
+<h3 id="1">규칙 1: 가리키는 자료형이 같을 때만 대입한다</h3>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int a = 10;
+    int *p = &amp;a;
+    double *pd;
+
+    pd = p;                 // int 포인터를 double 포인터에 대입 (잘못된 코드)
+    printf("%lf\n", *pd);   // 이상한 값이 나온다
+
+    return 0;
+}</code></pre></div>
+<p>컴파일은 경고만 뜨고 실행되지만, 결과는 <code>-92559592117...</code> 같은 쓰레기 값이 나온다.</p>
+<p><strong>왜 그럴까?</strong> 포인터의 자료형은 "찾아가서 <strong>몇 칸을, 어떤 방식으로</strong> 읽을지"를 정한다.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>포인터</th>
+<th>100번지에 찾아가서</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>int *p</code></td>
+<td>4칸(100~103)을 정수로 읽는다 → 10</td>
+</tr>
+<tr>
+<td><code>double *pd</code></td>
+<td>8칸(100~107)을 실수로 읽는다 → a 뒤의 남의 칸(104~107)까지 섞여서 엉뚱한 값</td>
+</tr>
+</tbody>
+</table></div>
+<p>더 위험한 건 <code>*pd = 3.14;</code>처럼 <strong>값을 넣는</strong> 경우다. 104~107번에 다른 변수가 있었다면 그 변수가 망가진다. 그래서 컴파일러가 경고를 띄운다.</p>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>warning C4133: '=' : 'int *'과(와) 'double *' 사이의 형식이 호환되지 않습니다.</code></pre></div>
+<h3 id="2">규칙 2: 형 변환을 하면 대입할 수는 있다</h3>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">double a = 3.4;
+double *pd = &amp;a;
+int *pi;
+pi = (int *)pd;     // 형 변환해서 대입 → 경고 없음</code></pre></div>
+<p><strong>형 변환</strong>(形變換 · 모양을 바꿈, cast)을 하면 컴파일러가 "알고 하는 거구나" 하고 넘어간다. 하지만 <code>*pi</code>는 a의 앞 4칸만 정수처럼 읽는 거라서, 쓸모 있는 값이 나오지 않는다. 메모리 저장 방식까지 다 알고 일부러 쓰는 경우에만 쓰는 기술이다. <strong>지금은 "자료형을 맞춘다"만 지키면 된다.</strong></p>
+<h3 id="_13">주의: 초기화 안 한 포인터는 쓰지 않는다</h3>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">int *p;     // 주소를 안 넣음 → 안에 쓰레기 값
+*p = 10;    // 어딘지 모르는 곳에 10을 써 버림</code></pre></div>
+<p><code>p</code> 안에 쓰레기 주소가 들어 있어서, 아무 데나 찾아가 값을 덮어쓴다. 프로그램이 죽거나 이상하게 동작한다. 같은 이유로 <code>p = (int *)100;</code>처럼 <strong>주소 숫자를 직접 넣는 것도 위험하다.</strong> 그 자리가 누구 땅인지 모르기 때문이다. 포인터에는 항상 <code>&amp;변수</code>처럼 <strong>확실히 내 것인 주소</strong>를 넣는다.</p>
+<div class="sec-label">SECTION 13</div><h2 id="_14">포인터를 사용하는 이유</h2>
+<p>변수는 이름으로 쓰는 게 제일 쉽다. 포인터를 쓰면 선언도 더 해야 하고 <code>&amp;</code>, <code>*</code>도 붙여야 해서 번거롭다. 그럼에도 포인터가 꼭 필요한 곳이 있다.</p>
+<ul>
+<li><strong>다른 함수의 변수를 바꿀 때</strong> (바로 아래 swap 예제)</li>
+<li><strong>임베디드 프로그래밍</strong>에서 메모리를 직접 다룰 때</li>
+<li><strong>동적 할당</strong>한 메모리를 쓸 때 (16장)</li>
+</ul>
+<p><strong>임베디드</strong>(embedded · 안에 끼워 넣은): 세탁기, 냉장고, 전기밥솥 같은 기계 <strong>안에 들어가서</strong> 그 기계를 제어하는 프로그램을 말한다.</p>
+<div class="sec-label">SECTION 14</div><h2 id="swap">두 변수의 값 바꾸기 (swap)</h2>
+<p>포인터가 왜 필요한지 제일 잘 보여 주는 예제다. <code>main</code>의 a, b 값을 <strong>다른 함수에서</strong> 바꿔 보자.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+
+void swap(int *pa, int *pb);        // 두 변수의 값을 바꾸는 함수 선언
+
+int main(void)
+{
+    int a = 10, b = 20;
+
+    swap(&amp;a, &amp;b);                   // a, b의 주소를 넘긴다
+    printf("a:%d, b:%d\n", a, b);
+
+    return 0;
+}
+
+void swap(int *pa, int *pb)         // 주소를 받으니까 매개변수가 포인터
+{
+    int temp;                       // 바꿀 때 잠깐 담아 둘 변수
+
+    temp = *pa;                     // temp에 a 값
+    *pa = *pb;                      // a에 b 값
+    *pb = temp;                     // b에 temp(원래 a) 값
+}</code></pre></div>
+<p>실행 결과</p>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>a:20, b:10</code></pre></div>
+<p><code>swap</code>이 받은 건 a, b의 <strong>주소</strong>다. 그래서 <code>*pa</code>는 main의 <code>a</code> 자체, <code>*pb</code>는 main의 <code>b</code> 자체가 된다. swap 안에서 바꿨는데 main의 값이 진짜로 바뀐다.</p>
+<p><strong>temp가 왜 필요한가</strong>: 컵 두 개에 든 음료를 바꾸려면 빈 컵이 하나 더 있어야 한다. <code>*pa = *pb;</code>를 먼저 해 버리면 a의 원래 값(10)이 사라지니까, temp에 미리 대피시켜 두는 것이다.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>줄</th>
+<th>temp</th>
+<th>a (<code>*pa</code>)</th>
+<th>b (<code>*pb</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>시작</td>
+<td>?</td>
+<td>10</td>
+<td>20</td>
+</tr>
+<tr>
+<td><code>temp = *pa;</code></td>
+<td><strong>10</strong></td>
+<td>10</td>
+<td>20</td>
+</tr>
+<tr>
+<td><code>*pa = *pb;</code></td>
+<td>10</td>
+<td><strong>20</strong></td>
+<td>20</td>
+</tr>
+<tr>
+<td><code>*pb = temp;</code></td>
+<td>10</td>
+<td>20</td>
+<td><strong>10</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="_15">포인터 없이는 안 될까?</h3>
+<p><strong>방법 1: swap에서 a, b 이름을 그냥 쓴다 → 컴파일 에러</strong></p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">void swap(void)
+{
+    int temp;
+    temp = a;       // error: 'a' 선언되지 않은 식별자
+    a = b;
+    b = temp;
+}</code></pre></div>
+<p>변수 이름은 <strong>선언된 블록 안에서만</strong> 통한다. a, b는 main의 중괄호 안에서 만들었으니 swap에서는 모르는 이름이다. (변수의 범위는 13장)</p>
+<p><strong>방법 2: 값을 넘긴다 → 실행은 되는데 안 바뀐다</strong></p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+
+void swap(int x, int y);
+
+int main(void)
+{
+    int a = 10, b = 20;
+
+    swap(a, b);                     // a, b의 "값"을 복사해서 넘김
+    printf("a:%d, b:%d\n", a, b);
+
+    return 0;
+}
+
+void swap(int x, int y)
+{
+    int temp;
+
+    temp = x;
+    x = y;
+    y = temp;                       // x, y(복사본)만 바뀜
+}</code></pre></div>
+<p>실행 결과</p>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>a:10, b:20</code></pre></div>
+<p><code>x</code>, <code>y</code>는 a, b의 값을 <strong>복사해 온 별개의 변수</strong>다. 시험지를 복사해서 친구한테 줬는데 친구가 복사본에 낙서해도 내 원본은 멀쩡한 것과 같다. 매개변수 이름을 a, b로 지어도 마찬가지로 별개의 변수다.</p>
+<p><strong>방법 3: return으로 돌려준다 → 불가능</strong></p>
+<p>함수는 값을 <strong>하나만</strong> 반환할 수 있다. 두 개를 동시에 돌려줄 수 없다.</p>
+<p><strong>결론</strong>: 다른 함수의 변수를 바꾸려면 <strong>주소를 넘겨야 한다.</strong> 이게 포인터의 가장 중요한 쓰임새다.</p>
+<div class="sec-label">SECTION 15</div><h2 id="9-2">9-2 마무리</h2>
+<p><strong>4가지 핵심</strong></p>
+<ul>
+<li>주소는 <strong>상수</strong>(못 바꿈), 포인터는 <strong>변수</strong>(바꿀 수 있음)다.</li>
+<li>포인터의 크기는 주소의 크기와 같다. 가리키는 자료형과 상관없이 모두 같다.</li>
+<li>포인터에 주소를 넣을 때는 가리키는 <strong>자료형이 같아야</strong> 한다.</li>
+<li>포인터를 쓰면 <strong>함수끼리 데이터를 공유</strong>할 수 있다.</li>
+</ul>
+<p><strong>포인터 pa가 a를 가리킬 때, a 대신 *pa를 쓰는 법</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>쓰는 곳</th>
+<th>변수 a 사용</th>
+<th>포인터 pa 사용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>=</code> 왼쪽</td>
+<td><code>a = 10;</code></td>
+<td><code>*pa = 10;</code></td>
+</tr>
+<tr>
+<td><code>=</code> 오른쪽</td>
+<td><code>b = a;</code></td>
+<td><code>b = *pa;</code></td>
+</tr>
+<tr>
+<td>계산</td>
+<td><code>a + 20;</code></td>
+<td><code>*pa + 20;</code></td>
+</tr>
+<tr>
+<td>출력</td>
+<td><code>printf("%d", a);</code></td>
+<td><code>printf("%d", *pa);</code></td>
+</tr>
+<tr>
+<td>입력</td>
+<td><code>scanf("%d", &amp;a);</code></td>
+<td><code>scanf("%d", pa);</code></td>
+</tr>
+</tbody>
+</table></div>
+<div class="sec-label">SECTION 16</div><h2 id="9-2_1">9-2 확인 문제</h2>
+<p><strong>1. 상수와 변수 구분하기</strong></p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">int a = 10;
+int *p = &amp;a;
+*p = 20;</code></pre></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>보기</th>
+<th>내 답</th>
+<th>정답</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>a</code></td>
+<td>변수</td>
+<td>변수</td>
+</tr>
+<tr>
+<td><code>10</code></td>
+<td>상수</td>
+<td>상수</td>
+</tr>
+<tr>
+<td><code>p</code></td>
+<td>상수</td>
+<td><strong>변수</strong></td>
+</tr>
+<tr>
+<td><code>*p</code></td>
+<td>변수</td>
+<td>변수</td>
+</tr>
+<tr>
+<td><code>&amp;a</code></td>
+<td>상수</td>
+<td>상수</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>틀린 것: p.</strong> 헷갈렸던 게 당연한 게, p 안에 들어 있는 <code>&amp;a</code>는 상수가 맞다. 하지만 <strong>p 자체는 그 주소를 담아 두는 그릇(변수)</strong>이다. 나중에 <code>p = &amp;b;</code>처럼 다른 주소로 바꿀 수 있으니까 변수다.</p>
+<p><strong>구분법</strong>: <code>=</code> 왼쪽에 올 수 있으면 변수다. <code>p = &amp;b;</code> 된다 → 변수. <code>&amp;a = &amp;b;</code> 안 된다 → 상수.</p>
+<p><strong>2. 주소가 4바이트일 때 sizeof 결과가 가장 큰 것</strong> (<code>char *pc; double *pd;</code>)</p>
+<p>정답: <strong>④ <code>sizeof(*pd)</code></strong> (맞았다)</p>
+<p><code>pc</code>, <code>pd</code>는 포인터 자체라서 둘 다 4. <code>*pc</code>는 char라서 1, <code>*pd</code>는 double이라서 8.</p>
+<p><strong>3. 실행 결과</strong> (맞았다)</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">int a = 10, b = 20;
+int *pa = &amp;a, *pb = &amp;b, *pt;
+pt = pa;    // pt → a
+pa = pb;    // pa → b
+pb = pt;    // pb → a
+printf("%d, %d", *pa, *pb);</code></pre></div>
+<p>답: <code>20, 10</code>. a, b 값은 그대로이고 <strong>포인터가 가리키는 대상만 서로 바뀐 것</strong>이다. swap 예제랑 비교해 보면, swap은 <code>*pa = *pb</code>처럼 <strong>별표를 붙여서 값을</strong> 바꿨고, 이 문제는 별표 없이 <strong>주소를</strong> 바꿨다.</p>
+<div class="sec-label">SECTION 17</div><h2 id="_16">도전 실전 예제: 미니 정렬 프로그램</h2>
+<p>실수 3개를 입력받아 큰 순서대로 출력한다. <code>line_up</code> 함수를 만들어야 하고, 그 안에서 이미 있는 <code>swap</code>을 써야 한다.</p>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>실수값 3개 입력 : 2.7 1.5 3.4
+정렬된 값 출력 : 3.4, 2.7, 1.5</code></pre></div>
+<h3 id="1-sizeof">막혔던 부분 1: sizeof는 값 비교에 못 쓴다</h3>
+<p><code>sizeof</code>는 <strong>크기(바이트 수)</strong>를 알려 주는 거지 <strong>값이 큰지</strong>를 알려 주는 게 아니다. <code>sizeof(*maxp)</code>든 <code>sizeof(*minp)</code>든 셋 다 double이라서 전부 8이 나온다. 2.7이 들어 있든 3.4가 들어 있든 상관없다.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>쓰는 것</th>
+<th>알려 주는 것</th>
+<th>이 문제에서</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sizeof(*maxp)</code></td>
+<td>변수가 차지하는 칸 수</td>
+<td>항상 8 → 쓸모 없음</td>
+</tr>
+<tr>
+<td><code>*maxp &lt; *midp</code></td>
+<td>들어 있는 <strong>값</strong>의 크기 비교</td>
+<td>이걸 써야 한다</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="2_1">막혔던 부분 2: "가장 큰 값"을 미리 알 필요가 없다</h3>
+<p>사용자가 뭘 넣을지 모르니까 기준을 못 잡겠다고 생각했는데, <strong>기준을 미리 정할 필요가 없다.</strong> 두 개씩 비교해서 <strong>순서가 틀렸으면 바꾸기</strong>만 반복하면 된다. <code>&amp;&amp;</code>도 필요 없다.</p>
+<p>키 순서대로 세 명(max 자리, mid 자리, min 자리)을 세운다고 생각해 보자.</p>
+<ol>
+<li><strong>max 자리와 mid 자리 비교</strong> → mid 쪽이 크면 둘이 자리 바꾸기</li>
+<li><strong>max 자리와 min 자리 비교</strong> → min 쪽이 크면 자리 바꾸기. 여기까지 하면 <strong>제일 큰 게 무조건 max 자리</strong>에 온다.</li>
+<li><strong>mid 자리와 min 자리 비교</strong> → min 쪽이 크면 자리 바꾸기. 남은 두 개 정리 끝.</li>
+</ol>
+<h3 id="_17">정답 코드</h3>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+
+void swap(double *pa, double *pb);
+void line_up(double *maxp, double *midp, double *minp);
+
+int main(void)
+{
+    double max, mid, min;
+
+    printf("실수값 3개 입력 : ");
+    scanf("%lf%lf%lf", &amp;max, &amp;mid, &amp;min);
+    line_up(&amp;max, &amp;mid, &amp;min);
+    printf("정렬된 값 출력 : %.1lf, %.1lf, %.1lf\n", max, mid, min);
+
+    return 0;
+}
+
+void swap(double *pa, double *pb)
+{
+    double temp;
+
+    temp = *pa;
+    *pa = *pb;
+    *pb = temp;
+}
+
+void line_up(double *maxp, double *midp, double *minp)
+{
+    if (*maxp &lt; *midp) swap(maxp, midp);    // 1. max와 mid 비교
+    if (*maxp &lt; *minp) swap(maxp, minp);    // 2. max와 min 비교 → 최댓값 확정
+    if (*midp &lt; *minp) swap(midp, minp);    // 3. mid와 min 비교 → 끝
+}</code></pre></div>
+<p><code>line_up</code> 부분이 3줄이면 끝이다. 6가지 입력 순서(1 2 3, 1 3 2, 2 1 3, 2 3 1, 3 1 2, 3 2 1)와 같은 값이 섞인 경우까지 넣어 보고 전부 맞게 나오는 걸 확인했다.</p>
+<h3 id="27-15-34">2.7 1.5 3.4를 넣으면</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>단계</th>
+<th>비교</th>
+<th>바꾸나?</th>
+<th>max</th>
+<th>mid</th>
+<th>min</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>시작</td>
+<td></td>
+<td></td>
+<td>2.7</td>
+<td>1.5</td>
+<td>3.4</td>
+</tr>
+<tr>
+<td>1</td>
+<td>2.7 &lt; 1.5 ?</td>
+<td>아니오</td>
+<td>2.7</td>
+<td>1.5</td>
+<td>3.4</td>
+</tr>
+<tr>
+<td>2</td>
+<td>2.7 &lt; 3.4 ?</td>
+<td><strong>예</strong></td>
+<td>3.4</td>
+<td>1.5</td>
+<td>2.7</td>
+</tr>
+<tr>
+<td>3</td>
+<td>1.5 &lt; 2.7 ?</td>
+<td><strong>예</strong></td>
+<td>3.4</td>
+<td>2.7</td>
+<td>1.5</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="_18">별표를 붙일 때와 뗄 때</h3>
+<p>이 문제에서 제일 헷갈리는 부분이다.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>코드</th>
+<th>별표</th>
+<th>이유</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>if (*maxp &lt; *midp)</code></td>
+<td><strong>붙임</strong></td>
+<td>들어 있는 <strong>값</strong>을 비교해야 하니까</td>
+</tr>
+<tr>
+<td><code>swap(maxp, midp);</code></td>
+<td><strong>뗌</strong></td>
+<td>swap은 <strong>주소</strong>를 받는다. maxp에 이미 주소가 들어 있으니 그대로 넘긴다</td>
+</tr>
+<tr>
+<td><code>line_up(&amp;max, &amp;mid, &amp;min);</code></td>
+<td><code>&amp;</code> 붙임</td>
+<td>main에서는 max가 그냥 변수라서 주소를 꺼내 넘긴다</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>swap(&amp;maxp, &amp;midp)</code>라고 쓰면 "포인터 변수의 주소"를 넘기는 게 돼서 틀린다. <code>swap(*maxp, *midp)</code>라고 쓰면 주소가 아니라 값(double)을 넘기는 거라서 역시 틀린다.</p>
     </article>
     <div class="pager"><a class="prev" href="../ch08/">← 08 배열</a></div>
   </main>
