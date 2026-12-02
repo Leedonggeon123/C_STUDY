@@ -59,7 +59,16 @@
       entries.forEach(function (en) {
         if (en.isIntersecting) {
           links.forEach(function (a) { a.classList.remove("on"); });
-          var a = map[en.target.id]; if (a) a.classList.add("on");
+          var a = map[en.target.id];
+          if (a) {
+            a.classList.add("on");
+            var box = a.parentNode;  // 목차가 길면 현재 항목이 보이게 목차 안에서만 스크롤
+            if (box.scrollHeight > box.clientHeight) {
+              var top = a.offsetTop - box.offsetTop;
+              if (top < box.scrollTop || top + a.offsetHeight > box.scrollTop + box.clientHeight)
+                box.scrollTop = top - box.clientHeight / 3;
+            }
+          }
         }
       });
     }, { rootMargin: "-20px 0px -70% 0px" });
