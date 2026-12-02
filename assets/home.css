@@ -1,4 +1,5 @@
 /* 홈 화면 전용 스타일 (챕터 페이지와 같은 틀을 사용) */
+.side .bignum::before { content: none; }
 .homenav a, .homenav .soon { display: flex; gap: 12px; align-items: baseline; }
 .homenav .n { font-family: var(--mono); font-size: 11.5px; color: var(--accent); width: 20px; flex: none; }
 .homenav .navpart { font-family: var(--mono); font-size: 11px; color: var(--purple); letter-spacing: .06em; padding: 14px 12px 6px; margin-top: 6px; border-top: 1px solid var(--line); }
@@ -10,8 +11,7 @@
 .progress .row { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 12px; color: var(--muted); margin-bottom: 10px; line-height: 1.5; }
 .progress .row span:last-child { color: var(--accent); }
 .progress .bar { height: 8px; background: var(--chip); border-radius: 99px; overflow: hidden; }
-.progress .bar i { display: block; height: 100%; border-radius: 99px;
-  background: linear-gradient(90deg, var(--accent), var(--accent2)); box-shadow: 0 0 14px rgba(94,224,138,.45); }
+.progress .bar i { display: block; height: 100%; border-radius: 99px; background: var(--accent); }
 
 .part-desc { color: #c3ccd6 !important; font-size: 15px; margin: -10px 0 18px !important; }
 
