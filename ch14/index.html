@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14 다차원 배열과 포인터 배열 · 혼공C NOTES</title>
+<meta name="description" content="혼자 공부하는 C언어를 공부하며 정리한 노트">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@700;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css?v=2">
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+  <a class="brand" href="../">혼공C NOTES</a>
+  <nav class="topnav"><a href="../">처음으로</a><a href="https://github.com/Leedonggeon123/C_STUDY" target="_blank" rel="noopener">GITHUB ↗</a></nav>
+</div></header>
+<div class="wrap chapter">
+  <aside class="side">
+    <div class="bignum">14</div>
+    <h1>다차원 배열과 포인터 배열</h1>
+    <p class="desc">2차원 배열의 선언과 초기화, 행·열 첨자와 이중 for문, 메모리 속 2차원 배열, 2차원 char 배열과 문자열, 3차원 배열</p>
+    <div class="toc-label">IN THIS CHAPTER</div>
+    <nav class="toc"><a href="#14-1">14-1 다차원 배열</a><a href="#for">이중 for문으로 입력받고 계산하기</a><a href="#2">메모리 속 2차원 배열</a><a href="#2_1">2차원 배열 초기화</a><a href="#_1">행의 수 구하기: 부분 배열</a><a href="#2-char">2차원 char 배열과 문자열</a><a href="#3">3차원 배열</a><a href="#14-1_1">14-1 마무리</a><a href="#14-1_2">14-1 확인 문제</a></nav>
+  </aside>
+  <main class="content">
+    <article class="prose">
+<div class="sec-label">SECTION 01</div><h2 id="14-1">14-1 다차원 배열</h2>
+<p>1차원 배열은 줄 하나에 칸이 쭉 늘어선 모양이다. <strong>2차원 배열</strong>은 표(행과 열)처럼 생긴 배열이다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">int score[3][4];     // 3행 4열짜리 표 = 요소 12개</code></pre></div>
+<p><strong>용어 정리</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>다차원 배열 (multi-dimensional array)</td>
+<td>첨자를 2개 이상 쓰는 배열</td>
+</tr>
+<tr>
+<td>2차원 배열</td>
+<td>행(row)과 열(column) 첨자 2개로 요소를 찾는 배열</td>
+</tr>
+<tr>
+<td>행 (row)</td>
+<td>가로줄. 첫 번째 대괄호 <code>[3]</code></td>
+</tr>
+<tr>
+<td>열 (column)</td>
+<td>세로줄. 두 번째 대괄호 <code>[4]</code></td>
+</tr>
+<tr>
+<td>첨자 (index)</td>
+<td>몇 번째 칸인지 가리키는 번호. 0부터 시작</td>
+</tr>
+<tr>
+<td>부분 배열</td>
+<td>2차원 배열의 한 행을 1차원 배열로 본 것. <code>score[0]</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>읽는 법</strong>: <code>score[3][4]</code>는 "4칸짜리 줄이 3개 있다"로 읽으면 된다. 앞이 줄 수(행), 뒤가 한 줄의 칸 수(열)다. 3명의 학생이 4과목씩 점수를 받는 표를 떠올리면 쉽다.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>열 0</th>
+<th>열 1</th>
+<th>열 2</th>
+<th>열 3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>행 0</strong> (학생 1)</td>
+<td>score[0][0]</td>
+<td>score[0][1]</td>
+<td>score[0][2]</td>
+<td>score[0][3]</td>
+</tr>
+<tr>
+<td><strong>행 1</strong> (학생 2)</td>
+<td>score[1][0]</td>
+<td>score[1][1]</td>
+<td>score[1][2]</td>
+<td>score[1][3]</td>
+</tr>
+<tr>
+<td><strong>행 2</strong> (학생 3)</td>
+<td>score[2][0]</td>
+<td>score[2][1]</td>
+<td>score[2][2]</td>
+<td>score[2][3]</td>
+</tr>
+</tbody>
+</table></div>
+<p>첨자는 0부터라서 <code>score[3][4]</code>를 선언했어도 <code>score[3][...]</code>이나 <code>score[...][4]</code>는 없다. 가장 큰 요소는 <code>score[2][3]</code>이다.</p>
+<div class="sec-label">SECTION 02</div><h2 id="for">이중 for문으로 입력받고 계산하기</h2>
+<p>2차원 배열은 거의 항상 <strong>for문 두 개를 겹쳐서</strong> 다룬다. 바깥 for가 행, 안쪽 for가 열을 맡는다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int score[3][4];                    // 3명의 네 과목 점수
+    int total;
+    double avg;
+    int i, j;
+
+    for (i = 0; i &lt; 3; i++)
+    {
+        printf("4과목의 점수 입력 : ");
+        for (j = 0; j &lt; 4; j++)
+        {
+            scanf("%d", &amp;score[i][j]);
+        }
+    }
+
+    for (i = 0; i &lt; 3; i++)
+    {
+        total = 0;                      // 학생이 바뀔 때마다 0으로 초기화
+        for (j = 0; j &lt; 4; j++)
+        {
+            total += score[i][j];
+        }
+        avg = total / 4.0;
+        printf("총점 : %d, 평균 : %.2lf\n", total, avg);
+    }
+
+    return 0;
+}</code></pre></div>
+<p>실행 결과 (72 80 95 60 / 68 98 83 90 / 75 72 84 90 을 입력했을 때)</p>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>총점 : 307, 평균 : 76.75
+총점 : 339, 평균 : 84.75
+총점 : 321, 평균 : 80.25</code></pre></div>
+<p><strong>scanf가 3번이 아니라 12번 실행되는 이유</strong></p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">for (i = 0; i &lt; 3; i++)          // 바깥: 3번 반복
+{
+    printf("4과목의 점수 입력 : ");   // 줄마다 1번 = 총 3번
+    for (j = 0; j &lt; 4; j++)      // 안쪽: 4번 반복
+    {
+        scanf("%d", &amp;score[i][j]);   // 3 × 4 = 총 12번
+    }
+}</code></pre></div>
+<p>바깥 for가 한 번 돌 때 안쪽 for는 처음부터 끝까지(4번) 다 돈다. 그래서 안쪽 안에 있는 문장은 3 × 4 = 12번 실행되고, 바깥에만 있는 <code>printf</code>는 3번 실행된다. 한 줄에 4개씩 입력하는 걸 3번 하면 12개가 채워진다.</p>
+<p><strong>total = 0 을 어디에 쓰는가</strong></p>
+<p>총점은 학생마다 새로 계산해야 한다. 그래서 <code>total = 0;</code>을 <strong>바깥 for 안, 안쪽 for 밖</strong>에 둔다. 만약 for문 전체 앞에 두면 두 번째 학생의 총점에 첫 번째 학생 점수까지 계속 쌓인다.</p>
+<p><strong>평균을 구할 때 4.0으로 나누는 이유</strong>: <code>total</code>과 <code>4</code>가 둘 다 정수면 나눗셈 결과도 정수라서 소수점이 잘린다. <code>4.0</code>처럼 실수로 나누면 소수점까지 나온다.</p>
+<div class="sec-label">SECTION 03</div><h2 id="2">메모리 속 2차원 배열</h2>
+<p>화면에서는 표처럼 보이지만 메모리는 일직선이다. 2차원 배열도 메모리에서는 <strong>행 0 전체 → 행 1 전체 → 행 2 전체</strong> 순서로 한 줄로 이어 저장된다.</p>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>위치:  0  1  2  3 | 4  5  6  7 | 8  9 10 11
+행:    ──── 0 ────  ──── 1 ────  ──── 2 ────</code></pre></div>
+<p>위치 번호가 주어졌을 때 행과 열은 <strong>열의 개수(4)로 나눠서</strong> 구한다.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>구하는 것</th>
+<th>계산</th>
+<th>위치 6일 때</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>행</td>
+<td>위치 ÷ 열의 수 (몫)</td>
+<td>6 / 4 = <strong>1</strong></td>
+</tr>
+<tr>
+<td>열</td>
+<td>위치 % 열의 수 (나머지)</td>
+<td>6 % 4 = <strong>2</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>그래서 6번째 칸은 <code>score[1][2]</code>다. 컴파일해서 확인한 표는 이렇다.</p>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>위치  0 → score[0][0]
+위치  1 → score[0][1]
+위치  2 → score[0][2]
+위치  3 → score[0][3]
+위치  4 → score[1][0]
+위치  5 → score[1][1]
+위치  6 → score[1][2]
+위치  7 → score[1][3]
+위치  8 → score[2][0]
+위치  9 → score[2][1]
+위치 10 → score[2][2]
+위치 11 → score[2][3]</code></pre></div>
+<p><strong>나머지 연산자 %</strong>: <code>6 % 4</code>는 6을 4로 나눈 나머지(2)다. <code>3 % 4</code>는 3을 4로 나누면 몫이 0이고 나머지가 3이라 결과가 3이다. 작은 수를 큰 수로 나눈 나머지는 항상 그 수 자신이다.</p>
+<div class="sec-label">SECTION 04</div><h2 id="2_1">2차원 배열 초기화</h2>
+<p>중괄호를 <strong>행마다 하나씩</strong> 묶어서 쓰는 방식이 가장 읽기 쉽다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int num[3][4] = {
+        {1,  2,  3,  4},
+        {5,  6,  7,  8},
+        {9, 10, 11, 12}
+    };
+    int i, j;
+
+    for (i = 0; i &lt; 3; i++)
+    {
+        for (j = 0; j &lt; 4; j++)
+        {
+            printf("%5d", num[i][j]);
+        }
+        printf("\n");
+    }
+
+    return 0;
+}</code></pre></div>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>    1    2    3    4
+    5    6    7    8
+    9   10   11   12</code></pre></div>
+<p>여러 가지로 줄여 쓸 수도 있다. 전부 컴파일해서 결과를 확인했다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">int a[3][4] = { {1}, {5, 6}, {9, 10, 11} };      // 빈 곳은 0으로 채워짐
+int b[][4]  = { {1}, {2, 3}, {4, 5, 6} };         // 행의 수는 생략 가능 (3행이 됨)
+int c[3][4] = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 };   // 1차원처럼 써도 순서대로 채워짐
+int d[3][4] = { 1, 2, 3, 4, 5, 6 };                     // 모자라면 나머지는 0
+int e[100][200] = { 0 };                                // 전부 0으로 초기화</code></pre></div>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>a            b (행 3개)    d
+ 1  0  0  0   1  0  0  0   1  2  3  4
+ 5  6  0  0   2  3  0  0   5  6  0  0
+ 9 10 11  0   4  5  6  0   0  0  0  0</code></pre></div>
+<p><strong>꼭 기억할 규칙</strong>: 행의 수는 생략할 수 있지만 <strong>열의 수는 생략할 수 없다.</strong> 열의 수를 알아야 "몇 칸마다 다음 줄인지"를 계산할 수 있기 때문이다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">int a[][4] = { ... };    // 가능 (행 생략)
+int a[3][] = { ... };    // 에러 (열 생략)
+int a[][]  = { ... };    // 에러 (둘 다 생략)</code></pre></div>
+<p>열이 빠진 선언은 gcc가 <code>array type has incomplete element type</code> 에러를 낸다.</p>
+<div class="sec-label">SECTION 05</div><h2 id="_1">행의 수 구하기: 부분 배열</h2>
+<p><code>score[0]</code>처럼 첨자를 하나만 쓰면 <strong>한 행 전체</strong>(4칸짜리 1차원 배열)를 뜻한다. 이것을 부분 배열이라 한다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int score[3][4];
+    int count;
+
+    count = sizeof(score) / sizeof(score[0]);
+    printf("sizeof(score) = %d\n", (int)sizeof(score));
+    printf("sizeof(score[0]) = %d\n", (int)sizeof(score[0]));
+    printf("행의 수 = %d\n", count);
+
+    return 0;
+}</code></pre></div>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>sizeof(score) = 48
+sizeof(score[0]) = 16
+행의 수 = 3</code></pre></div>
+<p><code>int</code>가 4바이트이므로 전체는 4 × 12 = 48바이트, 한 행은 4 × 4 = 16바이트다. 전체 크기를 한 행의 크기로 나누면 행의 수(3)가 나온다. 1차원 배열에서 <code>sizeof(arr) / sizeof(arr[0])</code>로 요소 개수를 구하던 것과 같은 방식이다.</p>
+<div class="sec-label">SECTION 06</div><h2 id="2-char">2차원 char 배열과 문자열</h2>
+<p><code>char</code>로 2차원 배열을 만들면 <strong>문자열 여러 개</strong>를 담을 수 있다. 행 하나가 문자열 하나다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">char animal[5][20];     // 최대 19글자짜리 문자열 5개 (끝의 '\0' 때문에 20칸)</code></pre></div>
+<p>입력받을 때는 <code>animal[i]</code>만 써도 그 행의 시작 주소가 되므로 <strong><code>&amp;</code>를 붙이지 않는다</strong>.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    char animal[5][20];
+    int i;
+    int count;
+
+    count = sizeof(animal) / sizeof(animal[0]);
+
+    for (i = 0; i &lt; count; i++)
+    {
+        scanf("%s", animal[i]);
+    }
+
+    for (i = 0; i &lt; count; i++)
+    {
+        printf("%s ", animal[i]);
+    }
+    printf("\n");
+
+    return 0;
+}</code></pre></div>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>dog tiger rabbit horse cat </code></pre></div>
+<p>(<code>dog tiger rabbit horse cat</code>을 입력한 결과)</p>
+<p>초기화할 때는 글자 하나씩 쓰거나 문자열로 한 번에 쓸 수 있다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    char animal1[5][10] = {
+        {'d', 'o', 'g', '\0'},
+        {'t', 'i', 'g', 'e', 'r', '\0'},
+        {'r', 'a', 'b', 'b', 'i', 't', '\0'},
+        {'h', 'o', 'r', 's', 'e', '\0'},
+        {'c', 'a', 't', '\0'}
+    };
+    char animal2[][10] = { "dog", "tiger", "rabbit", "horse", "cat" };
+    int i;
+
+    for (i = 0; i &lt; 5; i++)
+    {
+        printf("%s ", animal1[i]);
+    }
+    printf("\n");
+    for (i = 0; i &lt; 5; i++)
+    {
+        printf("%s ", animal2[i]);
+    }
+    printf("\n");
+    printf("animal2 행의 수 = %d\n", (int)(sizeof(animal2) / sizeof(animal2[0])));
+
+    return 0;
+}</code></pre></div>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>dog tiger rabbit horse cat 
+dog tiger rabbit horse cat 
+animal2 행의 수 = 5</code></pre></div>
+<ul>
+<li>글자 하나씩 쓸 때는 끝에 <code>'\0'</code>을 직접 넣어야 한다.</li>
+<li>문자열로 쓰면 <code>'\0'</code>이 자동으로 붙는다.</li>
+<li>짧은 문자열을 넣고 남은 칸은 0(<code>'\0'</code>)으로 채워진다. 그래서 <code>printf("%s")</code>가 문자열 끝을 정확히 안다.</li>
+<li>이 경우에도 열의 수(10)는 생략할 수 없다.</li>
+</ul>
+<p><strong>칸을 몇 개로 잡아야 하나</strong>: 글자 수 + 1이다. <code>"banana"</code>는 6글자지만 <code>'\0'</code>까지 7칸이 필요하다. <code>char a[][6]</code>에 <code>"banana"</code>를 넣으면 컴파일은 되지만 <code>'\0'</code>이 들어갈 자리가 없어서 문자열로 쓰면 위험하다.</p>
+<div class="sec-label">SECTION 07</div><h2 id="3">3차원 배열</h2>
+<p>첨자를 하나 더 늘리면 3차원 배열이다. <code>score[2][3][4]</code>는 "3행 4열짜리 표가 2장 있다"로 읽는다. 앞에서부터 <strong>장(반) → 행 → 열</strong> 순서다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int score[2][3][4] = {
+        { { 72, 80, 95, 60 }, { 68, 98, 83, 90 }, { 75, 72, 84, 90 } },
+        { { 66, 85, 90, 88 }, { 95, 92, 88, 95 }, { 43, 72, 56, 75 } }
+    };
+    int i, j, k;
+
+    for (i = 0; i &lt; 2; i++)
+    {
+        printf("%d반 점수...\n", i + 1);
+        for (j = 0; j &lt; 3; j++)
+        {
+            for (k = 0; k &lt; 4; k++)
+            {
+                printf("%5d", score[i][j][k]);
+            }
+            printf("\n");
+        }
+        printf("\n");
+    }
+
+    return 0;
+}</code></pre></div>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>1반 점수...
+   72   80   95   60
+   68   98   83   90
+   75   72   84   90
+
+2반 점수...
+   66   85   90   88
+   95   92   88   95
+   43   72   56   75</code></pre></div>
+<p>for문도 첨자 개수만큼 3개를 겹친다. 4차원 이상도 같은 방식이지만 거의 쓰지 않는다.</p>
+<div class="sec-label">SECTION 08</div><h2 id="14-1_1">14-1 마무리</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>항목</th>
+<th>핵심</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>선언</td>
+<td><code>자료형 이름[행][열];</code> 요소 수는 행 × 열</td>
+</tr>
+<tr>
+<td>첨자</td>
+<td>둘 다 0부터. 가장 큰 요소는 <code>[행-1][열-1]</code></td>
+</tr>
+<tr>
+<td>순회</td>
+<td>이중 for문. 바깥이 행, 안쪽이 열</td>
+</tr>
+<tr>
+<td>메모리</td>
+<td>행 단위로 한 줄로 이어 저장</td>
+</tr>
+<tr>
+<td>초기화</td>
+<td>행마다 중괄호로 묶기. 모자라면 0. 행의 수만 생략 가능</td>
+</tr>
+<tr>
+<td>행의 수</td>
+<td><code>sizeof(배열) / sizeof(배열[0])</code></td>
+</tr>
+<tr>
+<td>문자열</td>
+<td><code>char 이름[개수][길이];</code> 길이는 글자 수 + 1, 입력은 <code>&amp;</code> 없이</td>
+</tr>
+</tbody>
+</table></div>
+<div class="sec-label">SECTION 09</div><h2 id="14-1_2">14-1 확인 문제</h2>
+<p><strong>1번. 다음 배열을 선언하라.</strong></p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">int stock[25][200];        // ① 25종류 상품의 200일치 재고 (정수)
+double sight[50][2];       // ② 50명의 왼쪽·오른쪽 시력 (실수)
+char word[15000][46];      // ③ 45글자 이내 영어 단어 15000개</code></pre></div>
+<p>③은 단어가 45글자까지이므로 <code>'\0'</code> 자리까지 <strong>46칸</strong>이 필요하다. 45로 쓰면 45글자짜리 단어에서 끝 표시가 들어갈 자리가 없다.</p>
+<p><strong>2번. 잘못된 선언을 고르라.</strong></p>
+<p>열의 수가 빠진 선언이 틀린 것이다. <code>char a[][] = ...</code>처럼 열 크기가 없으면 컴파일 에러가 난다. <code>int a[][]</code>나 <code>int a[2][]</code>처럼 숫자 배열이어도 열이 빠지면 똑같이 에러다. 행의 수만 생략한 <code>a[][4]</code> 꼴은 정상이다. 문자열이 들어가는 <code>char a[][6]</code>은 컴파일은 되지만 6글자 단어면 <code>'\0'</code> 자리가 모자란다.</p>
+<p><strong>3번. 5 × 5 배열에 조건을 만족하는 칸만 X를 찍어라.</strong></p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    char mark[5][5];
+    int i, j, n;
+
+    for (n = 1; n &lt;= 2; n++)
+    {
+        for (i = 0; i &lt; 5; i++) for (j = 0; j &lt; 5; j++) mark[i][j] = '.';
+
+        for (i = 0; i &lt; 5; i++)
+        {
+            for (j = 0; j &lt; 5; j++)
+            {
+                if (n == 1)
+                {
+                    if (i == j) mark[i][j] = 'X';
+                }
+                else
+                {
+                    if (i == j || i + j == 4) mark[i][j] = 'X';
+                }
+            }
+        }
+        printf("문제 3-%d\n", n);
+        for (i = 0; i &lt; 5; i++)
+        {
+            for (j = 0; j &lt; 5; j++) printf("%c ", mark[i][j]);
+            printf("\n");
+        }
+        printf("\n");
+    }
+    return 0;
+}</code></pre></div>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>문제 3-1            문제 3-2
+X . . . .           X . . . X
+. X . . .           . X . X .
+. . X . .           . . X . .
+. . . X .           . X . X .
+. . . . X           X . . . X</code></pre></div>
+<p><strong>② 문제 풀이: <code>i == j || i + j == 4</code></strong></p>
+<p>모양이 X이므로 대각선이 두 줄이다. 줄마다 조건을 따로 찾아서 합친다.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>대각선</th>
+<th>조건</th>
+<th>X가 찍히는 칸 (행, 열)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>왼쪽 위에서 오른쪽 아래 (역슬래시 모양)</td>
+<td><code>i == j</code></td>
+<td>(0,0) (1,1) (2,2) (3,3) (4,4)</td>
+</tr>
+<tr>
+<td>오른쪽 위에서 왼쪽 아래 (슬래시 모양)</td>
+<td><code>i + j == 4</code></td>
+<td>(0,4) (1,3) (2,2) (3,1) (4,0)</td>
+</tr>
+</tbody>
+</table></div>
+<p>두 번째 대각선은 행이 하나 늘 때마다 열이 하나 줄어드니 <strong>행 + 열이 늘 같다.</strong> 첨자가 0~4이니 그 합이 항상 4다. 이 둘을 <strong><code>||</code>(또는)</strong> 으로 묶으면 "어느 한쪽이라도 맞으면 X"가 되어 X 모양이 나온다. 가운데 (2,2)는 두 조건을 모두 만족해서 한 번만 찍힌다. X는 모두 9개다.</p>
+<p><code>&amp;&amp;</code>(그리고)로 묶으면 두 조건을 동시에 만족하는 (2,2) 한 칸만 남으니 주의한다.</p>
+<p>①의 <code>i == j</code> 하나만 쓰면 대각선 한 줄만 나온다.</p>
+    </article>
+    <div class="pager"><a class="prev" href="../ch13/">← 13 변수의 영역과 데이터 공유</a></div>
+  </main>
+</div>
+<footer class="foot"><div class="wrap"><span>혼자 공부하는 C언어 · 개인 학습 노트</span><span>예제 코드는 직접 컴파일해서 확인했습니다</span></div></footer>
+<script src="../assets/main.js?v=2"></script>
+</body>
+</html>
