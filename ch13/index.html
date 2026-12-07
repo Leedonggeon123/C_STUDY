@@ -19,9 +19,9 @@
   <aside class="side">
     <div class="bignum">13</div>
     <h1>변수의 영역과 데이터 공유</h1>
-    <p class="desc">지역 변수와 블록, 전역 변수, 같은 이름이면 지역 변수 우선, 정적 지역 변수 static, 레지스터 변수 register, 변수 종류 비교표</p>
+    <p class="desc">지역 변수와 블록, 전역 변수, 정적 지역 변수 static, 레지스터 변수 register, 값·주소 전달과 주소 반환, 전역 변수 교환 프로그램</p>
     <div class="toc-label">IN THIS CHAPTER</div>
-    <nav class="toc"><a href="#_1">변수에도 종류가 있다</a><a href="#_2">지역 변수</a><a href="#_5">블록 안에서 쓰는 지역 변수</a><a href="#_6">전역 변수</a><a href="#static">정적 지역 변수 (static)</a><a href="#register">레지스터 변수 (register)</a><a href="#13-1">13-1 마무리</a><a href="#13-1_1">13-1 확인 문제</a></nav>
+    <nav class="toc"><a href="#_1">변수에도 종류가 있다</a><a href="#_2">지역 변수</a><a href="#_5">블록 안에서 쓰는 지역 변수</a><a href="#_6">전역 변수</a><a href="#static">정적 지역 변수 (static)</a><a href="#register">레지스터 변수 (register)</a><a href="#13-1">13-1 마무리</a><a href="#13-1_1" class="end">13-1 확인 문제</a><a href="#13-2">13-2 함수끼리 데이터 주고받기</a><a href="#_9">값을 복사해서 넘기기</a><a href="#_10">주소를 넘기기</a><a href="#_11">주소를 반환하는 함수</a><a href="#13-2_1">13-2 마무리</a><a href="#13-2_2" class="end">13-2 확인 문제</a><a href="#_12">도전 실전 예제: 전역 변수 교환 프로그램</a></nav>
   </aside>
   <main class="content">
     <article class="prose">
@@ -597,6 +597,502 @@ void func(void)
 }</code></pre></div>
 <p>main의 for문이 <code>func()</code>를 10번 호출해서 반환값을 더한다. static이면 a가 1, 2, 3, ..., 10으로 이어지고 합이 1 + 2 + ... + 10 = <strong>55</strong>다. auto였다면 매번 1이 반환돼서 합이 <strong>10</strong>이다. 실제로 둘 다 돌려서 55와 10을 확인했다.</p>
 <p>손글씨의 "계속 유지되니까"가 바로 static의 핵심이다.</p>
+<div class="sec-label">SECTION 09</div><h2 id="13-2">13-2 함수끼리 데이터 주고받기</h2>
+<p>프로그램은 데이터와 명령으로 이뤄진다. 명령을 묶어서 함수로 만들면, 이제 <strong>함수끼리 데이터를 어떻게 주고받느냐</strong>가 문제다. 방법은 4가지이고, 표 13-2가 이번 절의 전부다.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>공유 방법</th>
+<th>호출하는 함수</th>
+<th>호출되는 함수</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>값을 넘겨준다</td>
+<td><code>int a = 10;</code> <code>func(a);</code></td>
+<td><code>void func(int b);</code></td>
+</tr>
+<tr>
+<td>값을 반환받는다</td>
+<td><code>int a;</code> <code>a = func();</code></td>
+<td><code>return b;</code></td>
+</tr>
+<tr>
+<td>주소를 넘겨준다</td>
+<td><code>int a = 10;</code> <code>func(&amp;a);</code></td>
+<td><code>void func(int *p);</code></td>
+</tr>
+<tr>
+<td>주소를 반환받는다</td>
+<td><code>int *p;</code> <code>p = func();</code></td>
+<td><code>static int b = 10;</code> <code>return &amp;b;</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>위 두 줄이 <strong>값</strong>, 아래 두 줄이 <strong>주소</strong>다. 그리고 각각 "넘겨주기"(main → 함수)와 "돌려받기"(함수 → main) 방향이 있다.</p>
+<div class="sec-label">SECTION 10</div><h2 id="_9">값을 복사해서 넘기기</h2>
+<p>지금까지 계속 써 온 가장 흔한 방법이다. 인수로 변수를 줘도 되고 상수나 수식을 줘도 된다. 핵심은 <strong>값이 복사돼서 넘어간다</strong>는 것이다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+
+void add_ten(int a);
+
+int main(void)
+{
+    int a = 10;
+
+    add_ten(a);                 // a 값을 복사해 전달
+    printf("a : %d\n", a);
+
+    return 0;
+}
+
+void add_ten(int a)             // main의 a와 다른, 독립적인 저장 공간
+{
+    a = a + 10;
+}</code></pre></div>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>a : 10</code></pre></div>
+<p><code>add_ten</code> 안에서 a를 20으로 만들었는데 main의 a는 <strong>그대로 10</strong>이다. 매개변수 <code>a</code>는 main의 <code>a</code>와 이름만 같은 <strong>별개의 칸</strong>이기 때문이다. 13-1에서 배운 "함수가 다르면 같은 이름도 다른 변수"가 그대로 적용된다.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>main의 a</th>
+<th>add_ten의 a (매개변수)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>메모리 주소</td>
+<td>100번지</td>
+<td>200번지</td>
+</tr>
+<tr>
+<td>호출 직후</td>
+<td>10</td>
+<td>10 (<strong>복사됨</strong>)</td>
+</tr>
+<tr>
+<td><code>a = a + 10</code> 후</td>
+<td>10</td>
+<td>20</td>
+</tr>
+</tbody>
+</table></div>
+<p>복사본만 20이 되고 원본은 그대로다. 복사본의 칸은 함수가 끝나면 회수된다.</p>
+<p><strong>main의 a를 바꾸고 싶으면?</strong> 바뀐 값을 <strong>반환</strong>해서 main이 다시 대입하면 된다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+
+int add_ten(int a);
+
+int main(void)
+{
+    int a = 10;
+
+    a = add_ten(a);             // 증가한 값을 반환받아 main의 a에 대입
+    printf("a : %d\n", a);
+
+    return 0;
+}
+
+int add_ten(int a)
+{
+    a = a + 10;
+
+    return a;
+}</code></pre></div>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>a : 20</code></pre></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>바뀐 곳</th>
+<th>내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>선언·정의</td>
+<td><code>void</code> → <code>int</code> (반환값이 있는 함수)</td>
+</tr>
+<tr>
+<td>호출</td>
+<td><code>add_ten(a);</code> → <code>a = add_ten(a);</code></td>
+</tr>
+<tr>
+<td>끝부분</td>
+<td><code>return a;</code> 추가</td>
+</tr>
+</tbody>
+</table></div>
+<p>이 방식은 <strong>값을 출력하거나 계산만</strong> 하는 경우, 또는 <strong>호출하는 쪽의 값을 바꿀 필요가 없을 때</strong> 쓴다. 원본이 안전하다는 게 장점이다.</p>
+<div class="sec-label">SECTION 11</div><h2 id="_10">주소를 넘기기</h2>
+<p>처리할 변수의 <strong>주소</strong>를 넘기면, 호출된 함수가 그 주소로 찾아가서 <strong>main의 변수를 직접</strong> 바꿀 수 있다. 9장 swap 함수에서 이미 했던 방법이다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+
+void add_ten(int *pa);
+
+int main(void)
+{
+    int a = 10;
+
+    add_ten(&amp;a);                // a의 주소를 인수로 준다
+    printf("a : %d\n", a);
+
+    return 0;
+}
+
+void add_ten(int *pa)           // 포인터 pa가 a의 주소를 받는다
+{
+    *pa = *pa + 10;             // pa가 가리키는 변수(main의 a)의 값 10 증가
+}</code></pre></div>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>a : 20</code></pre></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>줄</th>
+<th>하는 일</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>add_ten(&amp;a);</code></td>
+<td>a의 주소(예: 100번지)를 넘긴다</td>
+</tr>
+<tr>
+<td><code>void add_ten(int *pa)</code></td>
+<td>포인터 <code>pa</code>가 100번지를 <strong>받는다</strong></td>
+</tr>
+<tr>
+<td><code>*pa = *pa + 10;</code></td>
+<td>pa가 가리키는 곳(main의 a)을 찾아가서 값을 바꾼다</td>
+</tr>
+</tbody>
+</table></div>
+<p>값을 넘길 때는 복사본이 바뀌어서 소용없었는데, 주소를 넘기면 <strong>원본이 있는 곳</strong>을 알려주는 것이라 원본이 바뀐다. 편지로 비유하면 "내 물건 복사본을 줄게"가 값, "내 집 주소를 알려줄게. 와서 직접 고쳐"가 주소다.</p>
+<h3 id="vs">값 전달 vs 주소 전달</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>값을 복사해서 전달</th>
+<th>주소를 전달</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>원본</td>
+<td><strong>안 바뀐다</strong> (안전)</td>
+<td><strong>바뀐다</strong> (위험할 수 있다)</td>
+</tr>
+<tr>
+<td>쓰는 법</td>
+<td>쉽다</td>
+<td>포인터 연산이 필요해서 복잡하다</td>
+</tr>
+<tr>
+<td>언제</td>
+<td><strong>기본으로</strong> 사용</td>
+<td>호출한 함수의 값을 <strong>꼭 바꿔야 할 때만</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>바꾸면 안 되는 데이터에 주소를 넘기면 사고가 날 수 있다. 그래서 9장에서 배운 <code>const</code> 포인터(<code>const int *p</code>)로 막기도 한다. 결론은 <strong>꼭 필요한 경우가 아니면 값 전달을 기본으로</strong> 쓰라는 것이다.</p>
+<h3 id="call-by-value-call-by-reference">여기서 잠깐: call by value와 call by reference</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>call by value (값에 의한 호출)</td>
+<td>변수의 <strong>값을 복사</strong>해서 인수로 주는 방식</td>
+</tr>
+<tr>
+<td>call by reference (참조에 의한 호출)</td>
+<td>호출한 함수의 변수를 호출된 함수가 <strong>그 변수 이름처럼 직접</strong> 쓰는 방식</td>
+</tr>
+</tbody>
+</table></div>
+<p>C언어에는 call by reference 문법이 <strong>없다</strong>. 주소를 넘기고 포인터로 간접 참조하면 <strong>비슷한 효과</strong>를 낼 뿐이고, 이것도 따지고 보면 <strong>주소라는 값을 복사해서 넘긴 것</strong>이니까 결국 call by value다.</p>
+<p>실제로 <code>add_ten(int *pa)</code>의 <code>pa</code>도 main의 a를 가리키는 <strong>주소 값의 복사본</strong>이다. 복사본이지만 가리키는 곳이 같아서 원본을 바꿀 수 있을 뿐이다.</p>
+<div class="sec-label">SECTION 12</div><h2 id="_11">주소를 반환하는 함수</h2>
+<p>값뿐 아니라 <strong>주소도 반환</strong>할 수 있다. 호출하는 쪽이 주소를 줄 수 있듯이, 호출된 함수도 주소를 돌려줄 수 있다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+
+int *sum(int a, int b);         // int형 변수의 주소를 반환하는 함수
+
+int main(void)
+{
+    int *resp;                  // 반환값을 저장할 포인터 resp (result pointer)
+
+    resp = sum(10, 20);         // 반환된 주소는 resp에 저장
+    printf("두 정수의 합 : %d\n", *resp);
+
+    return 0;
+}
+
+int *sum(int a, int b)
+{
+    static int res;             // 정적 지역 변수
+
+    res = a + b;                // 두 정수의 합을 res에 저장
+
+    return &amp;res;                // 정적 지역 변수의 주소 반환
+}</code></pre></div>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>두 정수의 합 : 30</code></pre></div>
+<p><code>sum</code>은 합을 직접 돌려주지 않고, 합을 <strong>저장해 둔 변수 res의 주소</strong>를 돌려준다. main은 그 주소를 <code>resp</code>에 받아서 <code>*resp</code>로 값을 꺼낸다.</p>
+<h3 id="1">주의 1: 반환 자료형은 받는 포인터의 자료형과 같아야 한다</h3>
+<p><code>res</code>가 <code>int</code>니까 주소를 받는 포인터도 <code>int *</code>, 함수의 반환형도 <code>int *</code>다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">int *resp;                      // 반환값을 저장할 포인터
+int *sum(int a, int b)          // int형 변수의 주소를 반환하는 함수</code></pre></div>
+<p>둘 다 <strong><code>int *</code>가 같다</strong>. 함수 이름 앞의 <code>int *</code>는 "반환형이 <code>int *</code>(int 변수의 주소)"라는 뜻이다. <code>*sum</code>이라는 별도 연산이 아니라 <code>int *</code> 한 덩어리가 반환형이다.</p>
+<h3 id="2_1">주의 2: 일반 지역 변수의 주소를 반환하면 안 된다</h3>
+<p>예제의 <code>res</code>가 <strong><code>static</code>이어서</strong> 되는 것이다. 함수가 끝나도 칸이 유지되니까 main이 나중에 찾아가도 값이 있다.</p>
+<p>그런데 <code>static</code>을 빼면 일반 지역 변수라서, 함수가 끝나는 순간 칸이 회수된다. 그 칸은 <strong>언제 다른 용도로 재활용될지 모른다.</strong> 주소를 받았는데 그 자리에 뭐가 들어 있는지 보장이 없다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">int *sum(int a, int b)
+{
+    int res;                    // static 없음 → 일반 지역 변수
+    res = a + b;
+    return &amp;res;                // 위험!
+}</code></pre></div>
+<p>실제로 컴파일하면 이런 경고가 나온다.</p>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>warning: function returns address of local variable</code></pre></div>
+<p>책의 Visual Studio에서는 <code>warning C4172: 지역 변수 또는 임시 변수의 주소를 반환하고 있습니다</code>로 뜬다. <strong>경고가 뜨면 반드시 고쳐야 한다.</strong> 에러가 아니라서 실행은 되는데, 결과가 우연히 맞게 나오기도 해서 더 위험하다.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>반환해도 되는 주소</th>
+<th>안 되는 주소</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>정적 지역 변수</td>
+<td>일반 지역 변수</td>
+</tr>
+<tr>
+<td>전역 변수</td>
+<td>매개변수</td>
+</tr>
+<tr>
+<td>호출한 함수가 인수로 준 주소</td>
+<td></td>
+</tr>
+<tr>
+<td>동적 할당한 메모리 (16장)</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>정리하면 <strong>함수가 끝난 뒤에도 칸이 살아 있는 변수의 주소만</strong> 반환할 수 있다.</p>
+<div class="sec-label">SECTION 13</div><h2 id="13-2_1">13-2 마무리</h2>
+<p><strong>3가지 핵심</strong></p>
+<ul>
+<li>값을 복사해서 인수로 전달하면 호출하는 함수의 값은 <strong>바뀌지 않는다.</strong></li>
+<li>호출하는 함수의 값을 바꾸려면 <strong>주소를 인수로 전달</strong>해야 한다.</li>
+<li>정적 지역 변수나 전역 변수처럼 함수가 반환된 후에도 저장 공간이 유지되는 경우에<strong>만</strong> 주소를 반환한다.</li>
+</ul>
+<p><strong>한 줄 요약표</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>하고 싶은 일</th>
+<th>방법</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>값만 쓰고 싶다 (원본은 안전하게)</td>
+<td>값을 넘긴다</td>
+</tr>
+<tr>
+<td>계산 결과를 하나 받고 싶다</td>
+<td>값을 반환받는다</td>
+</tr>
+<tr>
+<td>호출한 쪽 변수를 바꾸고 싶다</td>
+<td><strong>주소를 넘긴다</strong></td>
+</tr>
+<tr>
+<td>함수 안의 변수를 계속 쓰고 싶다</td>
+<td>주소를 반환받는다 (static이나 전역만)</td>
+</tr>
+</tbody>
+</table></div>
+<div class="sec-label">SECTION 14</div><h2 id="13-2_2">13-2 확인 문제</h2>
+<p><strong>1. 함수 원형과 데이터 공유 방법 연결</strong> (맞았다)</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>함수 원형</th>
+<th>정답</th>
+<th>이유</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>void swap(int *pa, int *pb);</code></td>
+<td>주소를 전달하는 방법</td>
+<td>매개변수가 포인터 → 주소를 받는다</td>
+</tr>
+<tr>
+<td><code>double avg(int a, int b);</code></td>
+<td>값을 복사해서 전달하는 방법</td>
+<td>일반 변수 매개변수 → 값을 받는다</td>
+</tr>
+<tr>
+<td><code>char *get_str(void);</code></td>
+<td>주소를 반환하는 함수</td>
+<td>반환형이 <code>char *</code> → 주소를 돌려준다</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>판별 요령</strong>: 매개변수 칸에 <code>*</code>가 있으면 <strong>주소를 받는 함수</strong>, 함수 이름 앞 반환형에 <code>*</code>가 있으면 <strong>주소를 반환하는 함수</strong>다.</p>
+<p><strong>2. 구현에 문제가 있는 부분과 이유</strong> (맞았다)</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">int *get_num(void)
+{
+    int n;                      // ← 문제: 일반 지역 변수
+    scanf("%d", &amp;n);
+    return &amp;n;                  // 지역 변수의 주소를 반환
+}</code></pre></div>
+<p>손글씨의 "지역 변수 반환 문제, 반환 시 저장 공간이 회수되어서, 3행은 static int"가 정확한 답이다. <code>int n;</code>을 <code>static int n;</code>으로 고치면 된다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">int *get_num(void)
+{
+    static int n;               // static이라 반환 후에도 칸이 유지된다
+
+    scanf("%d", &amp;n);
+
+    return &amp;n;
+}</code></pre></div>
+<p>고친 코드를 실제로 돌려서 77을 입력하면 <code>입력한 값 : 77</code>이 나오는 걸 확인했다.</p>
+<p><strong>3. 실행결과가 30이 되도록 빈칸에 알맞은 수식</strong> (맞았다)</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">void add_by_pointer(int *pa, int *pb, int *pr)
+{
+    *pr = *pa + *pb;            // 빈칸
+}</code></pre></div>
+<p>처음에 <code>static int res</code> 같은 걸 쓰다가 지우고 <code>*pr = *pa + *pb;</code>로 고쳤다. 이게 맞다. 매개변수 세 개가 전부 <strong>main 변수의 주소</strong>(<code>&amp;a</code>, <code>&amp;b</code>, <code>&amp;res</code>)니까 <code>*</code>를 붙여서 찾아가야 한다. <code>*pa + *pb</code>는 10 + 20, 그 값을 <code>*pr</code>, 즉 main의 <code>res</code>에 넣는다. 그래서 main에서 <code>printf("%d", res)</code>를 하면 30이 나온다.</p>
+<p>여기서 <code>static</code>을 쓸 이유가 없다. 결과를 <strong>받을 변수를 main이 이미 갖고 있고 그 주소를 넘겨줬기</strong> 때문이다.</p>
+<div class="sec-label">SECTION 15</div><h2 id="_12">도전 실전 예제: 전역 변수 교환 프로그램</h2>
+<p><strong>문제</strong>: 전역 변수 2개에 값을 입력하고, 교환한 뒤 출력한다. 아래 함수 원형을 지켜서 작성한다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">void input_data(int *pa, int *pb);
+void swap_data(void);
+void print_data(int a, int b);</code></pre></div>
+<h3 id="_13">내가 쓴 방향은 맞았다</h3>
+<p>세 함수의 구조는 전부 맞다.</p>
+<ul>
+<li><code>input_data</code>: 두 값을 <code>scanf</code>로 입력받는다.</li>
+<li><code>swap_data</code>: <code>temp</code>로 a와 b를 교환한다.</li>
+<li><code>print_data</code>: a와 b를 출력한다.</li>
+</ul>
+<h3 id="2_2">확인할 부분 2가지</h3>
+<p><strong>1. scanf 서식에 쉼표를 넣으면 공백 입력이 안 된다.</strong></p>
+<p>손글씨가 <code>scanf("%d, %d", pa, pb);</code>로 보인다. 책 실행결과는 <code>10 20</code>(<strong>공백</strong>)으로 입력하는데, 서식에 쉼표가 있으면 <strong>입력에도 쉼표를 쳐야</strong> 한다. 실제로 돌려 보면 이렇다.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>서식</th>
+<th>입력</th>
+<th>결과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>"%d, %d"</code></td>
+<td><code>10 20</code></td>
+<td>10, <strong>0</strong> (두 번째 값이 안 들어감)</td>
+</tr>
+<tr>
+<td><code>"%d, %d"</code></td>
+<td><code>10, 20</code></td>
+<td>10, 20</td>
+</tr>
+<tr>
+<td><code>"%d %d"</code></td>
+<td><code>10 20</code></td>
+<td>10, 20</td>
+</tr>
+</tbody>
+</table></div>
+<p>공백으로 입력하게 하려면 서식을 <code>"%d %d"</code>로 쓴다.</p>
+<p><strong>2. 함수를 정의할 때는 줄 끝에 세미콜론을 붙이지 않는다.</strong></p>
+<p>원형 선언은 <code>void swap_data(void);</code>처럼 <code>;</code>로 끝나지만, <strong>본체가 있는 정의</strong>는 <code>;</code> 없이 바로 <code>{</code>가 온다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">void swap_data(void);           // 선언: ; 있음
+void swap_data(void)            // 정의: ; 없음
+{
+    ...
+}</code></pre></div>
+<p>손글씨 <code>void swap_data(void);</code> 뒤에 중괄호가 이어지는 모양이면 이 부분이다. 정의 줄에 <code>;</code>를 붙이면 컴파일 에러가 난다.</p>
+<h3 id="_14">정답 코드</h3>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+
+void input_data(int *pa, int *pb);
+void swap_data(void);
+void print_data(int a, int b);
+
+int a, b;                       // 전역 변수
+
+int main(void)
+{
+    input_data(&amp;a, &amp;b);         // 전역 변수에 정수 값 입력
+    swap_data();                // 두 변수 교환
+    print_data(a, b);           // 교환된 변수값 출력
+
+    return 0;
+}
+
+void input_data(int *pa, int *pb)
+{
+    printf("두 정수 입력 : ");
+    scanf("%d %d", pa, pb);
+}
+
+void swap_data(void)
+{
+    int temp;
+
+    temp = a;
+    a = b;
+    b = temp;
+}
+
+void print_data(int a, int b)
+{
+    printf("두 정수 출력 : %d, %d\n", a, b);
+}</code></pre></div>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>두 정수 입력 : 10 20
+두 정수 출력 : 20, 10</code></pre></div>
+<h3 id="_15">왜 함수마다 방식이 다른가</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>함수</th>
+<th>방식</th>
+<th>이유</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>input_data(&amp;a, &amp;b)</code></td>
+<td><strong>주소 전달</strong></td>
+<td>입력받은 값을 main의 변수에 <strong>저장해야</strong> 해서 (원본을 바꿔야 함)</td>
+</tr>
+<tr>
+<td><code>swap_data()</code></td>
+<td>인수 없음</td>
+<td>a, b가 <strong>전역 변수</strong>라서 함수가 직접 쓴다</td>
+</tr>
+<tr>
+<td><code>print_data(a, b)</code></td>
+<td><strong>값 전달</strong></td>
+<td>출력만 하니까 원본을 바꿀 필요가 없다</td>
+</tr>
+</tbody>
+</table></div>
+<p>13-2의 결론이 한 문제에 다 들어 있다. <strong>바꿔야 하면 주소, 읽기만 하면 값.</strong></p>
+<p><code>print_data(int a, int b)</code>의 <code>a</code>, <code>b</code>는 매개변수라서 <strong>전역 변수 a, b를 가리는 지역 변수</strong>다. 13-1의 규칙대로 같은 이름이면 지역 변수가 우선이다. 이 함수는 복사된 값을 출력할 뿐이라 문제없다.</p>
     </article>
     <div class="pager"><a class="prev" href="../ch10/">← 10 배열과 포인터</a></div>
   </main>
