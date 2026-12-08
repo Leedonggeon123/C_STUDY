@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>15 응용 포인터 · 혼공C NOTES</title>
+<meta name="description" content="혼자 공부하는 C언어를 공부하며 정리한 노트">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@700;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css?v=2">
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+  <a class="brand" href="../">혼공C NOTES</a>
+  <nav class="topnav"><a href="../">처음으로</a><a href="https://github.com/Leedonggeon123/C_STUDY" target="_blank" rel="noopener">GITHUB ↗</a></nav>
+</div></header>
+<div class="wrap chapter">
+  <aside class="side">
+    <div class="bignum">15</div>
+    <h1>응용 포인터</h1>
+    <p class="desc">이중 포인터와 포인터 교환 함수, 포인터 배열을 받는 함수, 배열 요소의 주소와 배열의 주소, 2차원 배열과 배열 포인터, 2차원 배열 요소를 참조하는 원리</p>
+    <div class="toc-label">IN THIS CHAPTER</div>
+    <nav class="toc"><a href="#15-1">15-1 이중 포인터와 배열 포인터</a><a href="#_1">이중 포인터 개념</a><a href="#_2">이중 포인터의 형태</a><a href="#_3">주소와 포인터의 차이</a><a href="#_4">다중 포인터</a><a href="#1">이중 포인터 활용 1: 포인터 값을 바꾸는 함수</a><a href="#2">이중 포인터 활용 2: 포인터 배열을 매개변수로 받는 함수</a><a href="#_5">배열 요소의 주소와 배열의 주소</a><a href="#2_1">2차원 배열과 배열 포인터</a><a href="#2-2">2차원 배열 요소의 2가지 의미</a><a href="#2_2">2차원 배열의 요소를 참조하는 원리</a><a href="#15-1_1">15-1 마무리</a><a href="#15-1_2">15-1 확인 문제</a></nav>
+  </aside>
+  <main class="content">
+    <article class="prose">
+<div class="sec-label">SECTION 01</div><h2 id="15-1">15-1 이중 포인터와 배열 포인터</h2>
+<p>지금까지 포인터에 든 주소는 "처리할 데이터"를 찾아가는 길 안내였다. 이번에는 <strong>주소를 저장한 포인터도 변수</strong>라서 자기 자신의 주소가 있고, 그 주소를 또 다른 포인터에 저장할 수 있다는 점을 쓴다. 우체국에 비유하면 "A 사서함에 든 쪽지에 B 사서함 주소가 적혀 있고, B 사서함에 든 쪽지에 진짜 집 주소가 적혀 있는" 식이다.</p>
+<p><strong>용어 정리</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>단일 포인터</td>
+<td>지금까지 쓴 포인터. 변수의 주소를 저장한다. <code>int *pi;</code></td>
+</tr>
+<tr>
+<td>이중 포인터 (double pointer)</td>
+<td><strong>포인터의 주소</strong>를 저장하는 포인터. <code>*</code>가 두 개. <code>int **ppi;</code></td>
+</tr>
+<tr>
+<td>다중 포인터</td>
+<td>이중 이상의 포인터를 부르는 말. 삼중 <code>***</code>, 사중 <code>****</code></td>
+</tr>
+<tr>
+<td>부분배열</td>
+<td>2차원 배열의 한 행. 1차원 배열이다</td>
+</tr>
+<tr>
+<td>배열 포인터</td>
+<td><strong>배열 전체</strong>를 가리키는 포인터. <code>int (*pa)[4];</code></td>
+</tr>
+<tr>
+<td>간접 참조</td>
+<td>포인터 앞에 <code>*</code>를 붙여, 그 주소에 있는 값을 꺼내는 것</td>
+</tr>
+</tbody>
+</table></div>
+<div class="sec-label">SECTION 02</div><h2 id="_1">이중 포인터 개념</h2>
+<p>포인터도 메모리에 저장 공간이 있는 변수라서 <code>&amp;</code> 연산자로 그 주소를 구할 수 있다. 어떤 변수를 가리키는 포인터 <code>pi</code>가 있다고 하자. 이때 <code>&amp;pi</code>는 "<code>pi</code>가 놓인 칸의 주소"다. 이 값을 저장하는 포인터가 <strong>이중 포인터</strong>다.</p>
+<p>선언은 <code>*</code>를 2개 붙인다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">int a = 10;
+int *pi;       // 단일 포인터
+int **ppi;     // 이중 포인터
+
+pi = &amp;a;       // int형 변수의 주소를 저장한 포인터
+ppi = &amp;pi;     // 포인터의 주소를 저장한 이중 포인터</code></pre></div>
+<p>별 두 개는 각각 뜻이 다르다.</p>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>int **ppi;
+ │   └ ppi 는 포인터다 (자기 자신이 포인터라는 뜻)
+ └ ppi 가 가리키는 대상의 자료형 (int * : int를 가리키는 포인터)</code></pre></div>
+<p>첫 번째 <code>*</code>는 "가리키는 대상이 포인터", 두 번째 <code>*</code>는 "<code>ppi</code> 자신이 포인터"라는 뜻이다. 이렇게 연결된다.</p>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>ppi (300번지, 값 200) ──→ pi (200번지, 값 100) ──→ a (100번지, 값 10)
+이중 포인터                단일 포인터               int 변수</code></pre></div>
+<p>(주소 값은 책처럼 설명하기 쉬운 숫자로 가정했다. 실제 주소는 매번 다르다.)</p>
+<p>컴파일해서 관계를 확인해 보면 이렇다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int a = 10;
+    int *pi;
+    int **ppi;
+
+    pi = &amp;a;                 // int형 변수의 주소를 저장한 포인터
+    ppi = &amp;pi;               // 포인터의 주소를 저장한 이중 포인터
+
+    printf("a      = %d\n", a);
+    printf("pi     == &amp;a  ? %d\n", pi == &amp;a);
+    printf("ppi    == &amp;pi ? %d\n", ppi == &amp;pi);
+    printf("*pi    = %d\n", *pi);
+    printf("*ppi   == pi  ? %d\n", *ppi == pi);
+    printf("**ppi  = %d\n", **ppi);
+    return 0;
+}</code></pre></div>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>a      = 10
+pi     == &amp;a  ? 1
+ppi    == &amp;pi ? 1
+*pi    = 10
+*ppi   == pi  ? 1
+**ppi  = 10</code></pre></div>
+<p>(1은 참이라는 뜻이다.)</p>
+<p><strong>복잡한 포인터 연산을 푸는 3가지 규칙</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>규칙</th>
+<th>내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>규칙 1</td>
+<td>포인터를 변수명으로 쓰면 <strong>그 안의 값</strong>이 된다</td>
+</tr>
+<tr>
+<td>규칙 2</td>
+<td>포인터에 <code>&amp;</code> 연산을 하면 <strong>포인터 변수의 주소</strong>가 된다</td>
+</tr>
+<tr>
+<td>규칙 3</td>
+<td>포인터의 <code>*</code> 연산은 <strong>화살표를 따라간다</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>이 규칙을 위 그림에 적용하면 이렇게 읽힌다.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>식</th>
+<th>뜻</th>
+<th>값</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pi</code>, <code>ppi</code></td>
+<td>변수명으로 쓰면 그 안의 값</td>
+<td>pi=100, ppi=200</td>
+</tr>
+<tr>
+<td><code>&amp;pi</code>, <code>&amp;ppi</code></td>
+<td>자기 자신의 주소</td>
+<td>200, 300</td>
+</tr>
+<tr>
+<td><code>*ppi</code></td>
+<td>ppi가 가리키는 대상 = <code>pi</code></td>
+<td>100 (pi의 값)</td>
+</tr>
+<tr>
+<td><code>**ppi</code></td>
+<td>ppi → pi → a 로 화살표를 두 번 따라감</td>
+<td>10 (a의 값)</td>
+</tr>
+</tbody>
+</table></div>
+<p>그래서 이중 포인터로 변수 <code>a</code>의 값을 쓰려면 <strong>간접 참조 연산자를 두 번</strong> 써야 한다. <code>*ppi</code>는 <code>pi</code>가 되고, 한 번 더 <code>*</code>를 하면 <code>pi</code>가 가리키는 <code>a</code>가 된다. 화살표가 두 개니까 <code>*</code>도 두 번이라고 기억하면 된다.</p>
+<div class="sec-label">SECTION 03</div><h2 id="_2">이중 포인터의 형태</h2>
+<p>포인터의 "형태"를 말할 때는 두 가지를 구분해야 한다.</p>
+<ol>
+<li>포인터가 <strong>가리키는 대상</strong>의 자료형</li>
+<li>포인터 <strong>자신</strong>의 자료형</li>
+</ol>
+<p><code>int</code>를 가리키는 <code>pi</code>는 가리키는 것이 <code>int</code>이고, 자신의 형태는 <code>(int *)</code>다. 이중 포인터는 가리키는 대상이 포인터이므로 그 포인터의 형태에 맞춰 선언해야 한다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">double a = 3.5;
+double *pi = &amp;a;        // pi 의 형태는 (double *)
+double **ppi = &amp;pi;     // &amp;pi 는 (double *)의 주소 → (double *)을 가리키는 이중 포인터</code></pre></div>
+<p>선언할 때 먼저 "내가 저장할 주소가 <strong>무슨 형태의 주소인지</strong>"를 따져 보면 된다. <code>pi</code>가 <code>double *</code>이니 그 주소는 <code>double *</code>의 주소고, 그걸 가리키는 이중 포인터는 <code>double **</code>다.</p>
+<p><strong>왜 pi, ppi가 다 같은 크기인가요?</strong></p>
+<p><code>double **</code>처럼 별이 많으니 8바이트가 필요할 것 같지만 <strong>포인터는 전부 같은 크기</strong>다. 포인터 앞의 <code>int</code>나 <code>double</code>은 "가리키는 대상의 형태" 정보일 뿐이고, 포인터가 저장하는 것은 항상 주소 한 개라서 주소의 크기가 곧 포인터의 크기다. (책은 4바이트로 가정하고, 지금 컴퓨터는 8바이트다.)</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int a = 10;
+    int *pi = &amp;a;
+    int **ppi = &amp;pi;
+
+    printf("sizeof(pi)  = %d\n", (int)sizeof(pi));
+    printf("sizeof(ppi) = %d\n", (int)sizeof(ppi));
+    printf("sizeof(double *)   = %d\n", (int)sizeof(double *));
+    printf("sizeof(double **)  = %d\n", (int)sizeof(double **));
+    printf("sizeof(char ***)   = %d\n", (int)sizeof(char ***));
+
+    double d = 3.5;
+    double *pd = &amp;d;
+    double **ppd = &amp;pd;
+    double ***pppd = &amp;ppd;
+    printf("%.1lf\n", ***pppd);
+    return 0;
+}</code></pre></div>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>sizeof(pi)  = 8
+sizeof(ppi) = 8
+sizeof(double *)   = 8
+sizeof(double **)  = 8
+sizeof(char ***)   = 8
+3.5</code></pre></div>
+<div class="sec-label">SECTION 04</div><h2 id="_3">주소와 포인터의 차이</h2>
+<ul>
+<li><strong>포인터</strong>는 변수라서 <code>&amp;</code>로 그 주소를 구할 수 있다.</li>
+<li><strong>주소(상수)</strong> 자체에는 <code>&amp;</code>를 쓸 수 없다.</li>
+</ul>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">int a;
+int *pi = &amp;a;     // 주소를 포인터에 저장
+&amp;pi;              // 포인터에 주소 연산자 사용 가능 (O)
+&amp;(&amp;a);            // a의 주소에 다시 주소 연산자 사용 불가 (X)</code></pre></div>
+<p><code>&amp;(&amp;a)</code>는 컴파일 에러(<code>lvalue required as unary '&amp;' operand</code>)가 난다. <code>&amp;a</code>는 "값(주소)"일 뿐 저장 공간이 있는 변수가 아니라서 그 주소를 또 구할 수 없다.</p>
+<div class="sec-label">SECTION 05</div><h2 id="_4">다중 포인터</h2>
+<p>이중 포인터도 변수라서 <code>&amp;</code>로 주소를 구할 수 있다. 이중 포인터가 <code>double *</code>를 가리킨다면, 그 이중 포인터의 주소를 가리키는 <strong>삼중 포인터</strong>는 이렇게 선언한다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">double ***ppp;</code></pre></div>
+<p>위 예제 끝에서 <code>double ***pppd = &amp;ppd;</code>로 쓴 것이 그 모양이다. 사중 이상도 만들 수 있지만 읽기 어려워지니 가능하면 쓰지 않는 게 좋다. 이중 이상의 포인터를 통틀어 <strong>다중 포인터</strong>라고 부른다.</p>
+<div class="sec-label">SECTION 06</div><h2 id="1">이중 포인터 활용 1: 포인터 값을 바꾸는 함수</h2>
+<p>포인터 <code>pa</code>, <code>pb</code>가 문자열 <code>"success"</code>, <code>"failure"</code>를 각각 가리키고 있다. <strong>두 포인터가 가리키는 문자열을 서로 바꾸는 함수</strong>를 만들어 보자.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+
+void swap_ptr(char **ppa, char **ppb);
+
+int main(void)
+{
+    char *pa = "success";
+    char *pb = "failure";
+
+    printf("pa -&gt; %s, pb -&gt; %s\n", pa, pb);     // 바꾸기 전에 문자열 출력
+    swap_ptr(&amp;pa, &amp;pb);                          // 함수 호출
+    printf("pa -&gt; %s, pb -&gt; %s\n", pa, pb);     // 바꾼 후에 문자열 출력
+
+    return 0;
+}
+
+void swap_ptr(char **ppa, char **ppb)
+{
+    char *pt;
+
+    pt = *ppa;
+    *ppa = *ppb;
+    *ppb = pt;
+}</code></pre></div>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>pa -&gt; success, pb -&gt; failure
+pa -&gt; failure, pb -&gt; success</code></pre></div>
+<p>문자열 자체를 바꾸는 게 아니라 <strong>포인터가 가리키는 방향만 서로 바꾼다.</strong> 이후에 <code>pa</code>를 쓰면 "failure"가 나오니 마치 문자열이 바뀐 것처럼 보인다.</p>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>바꾸기 전:  pa(100) ─→ s u c c e s s \0      바꾼 후:  pa(200) ─→ f a i l u r e \0
+            pb(200) ─→ f a i l u r e \0                pb(100) ─→ s u c c e s s \0</code></pre></div>
+<p><strong>왜 이중 포인터가 필요한가</strong></p>
+<p>13장에서 배운 것처럼, 변수의 값을 함수에서 바꾸려면 <strong>변수의 주소를 인수로 주고</strong> 함수가 그 주소를 간접 참조해서 바꿔야 한다. 그런데 이번에 바꾸려는 변수 <code>pa</code>, <code>pb</code>는 <strong>포인터</strong>다. 그러니 인수로 줄 것은 "포인터의 주소"(<code>&amp;pa</code>, <code>&amp;pb</code>)이고, 그걸 받는 매개변수는 <strong>이중 포인터</strong>여야 한다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">swap_ptr(&amp;pa, &amp;pb);                          // 11행. pa, pb의 주소를 인수로 주고 호출
+void swap_ptr(char **ppa, char **ppb);       // 3행. 매개변수로 이중 포인터 사용</code></pre></div>
+<p>호출되면 <code>ppa</code>는 <code>pa</code>의 주소(300), <code>ppb</code>는 <code>pb</code>의 주소(400)를 받는다. 이 둘로 <code>pa</code>, <code>pb</code>의 값을 3단계로 바꾼다. 두 변수의 값을 바꿀 때 임시 변수를 쓰는 방식과 같다.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>단계</th>
+<th>코드</th>
+<th>하는 일</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>①</td>
+<td><code>pt = *ppa;</code></td>
+<td>ppa가 가리키는 <code>pa</code>의 값(100)을 임시 포인터 <code>pt</code>에 저장</td>
+</tr>
+<tr>
+<td>②</td>
+<td><code>*ppa = *ppb;</code></td>
+<td>ppb가 가리키는 <code>pb</code>의 값(200)을 <code>pa</code>에 저장</td>
+</tr>
+<tr>
+<td>③</td>
+<td><code>*ppb = pt;</code></td>
+<td><code>pt</code>에 보관해 둔 값(100)을 <code>pb</code>에 저장</td>
+</tr>
+</tbody>
+</table></div>
+<p>① 이후 <code>pt</code>=100, <code>pa</code>=100, <code>pb</code>=200 → ② 이후 <code>pa</code>=200 → ③ 이후 <code>pb</code>=100. 결과적으로 <code>pa</code>는 200(failure), <code>pb</code>는 100(success)이 된다.</p>
+<div class="sec-label">SECTION 07</div><h2 id="2">이중 포인터 활용 2: 포인터 배열을 매개변수로 받는 함수</h2>
+<p>배열명은 첫 번째 요소의 주소다. <code>int</code>형 배열의 이름은 <code>int</code> 변수의 주소고, 마찬가지로 <strong><code>int *</code>형 포인터 배열의 이름은 <code>int *</code>의 주소</strong>다. 그래서 포인터 배열의 배열명을 저장하는 것도 이중 포인터다.</p>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>int 배열명 ──→ [int][int][int][int]          (int 의 주소)
+포인터 배열명 ──→ [int *][int *][int *][int *]  (int * 의 주소 = 이중 포인터에 저장)</code></pre></div>
+<p>여러 개의 문자열을 출력하는 함수로 확인해 보자.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+
+void print_str(char **pps, int cnt);
+
+int main(void)
+{
+    char *ptr_ary[] = {"eagle", "tiger", "lion", "squirrel"};   // 초기화
+    int count;                                                   // 배열 요소 수를 저장할 변수
+
+    count = sizeof(ptr_ary) / sizeof(ptr_ary[0]);                // 배열 요소의 수 계산
+    print_str(ptr_ary, count);                                   // 배열명과 배열 요소 수를 주고 호출
+
+    return 0;
+}
+
+void print_str(char **pps, int cnt)      // 매개변수로 이중 포인터 사용
+{
+    int i;
+
+    for (i = 0; i &lt; cnt; i++)            // 배열 요소 수만큼 반복
+    {
+        printf("%s\n", pps[i]);          // 이중 포인터를 배열명처럼 사용
+    }
+}</code></pre></div>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>eagle
+tiger
+lion
+squirrel</code></pre></div>
+<p>11행에서 인수로 주는 <code>ptr_ary</code>는 포인터 배열의 이름이라 첫 요소(<code>char *</code>)의 주소다. 이 값을 받는 매개변수는 <code>char **pps</code>, 즉 이중 포인터로 선언해야 한다. 포인터에 배열명을 저장하면 배열명처럼 쓸 수 있으니, 함수 안에서 <code>pps[i]</code>로 문자열을 하나씩 출력한다. <code>count</code>는 함수 안에서 <code>sizeof</code>로 구할 수 없으니(포인터는 크기가 항상 같으므로) 미리 구해서 같이 넘긴다.</p>
+<div class="sec-label">SECTION 08</div><h2 id="_5">배열 요소의 주소와 배열의 주소</h2>
+<p>지금까지는 배열명을 "첫 번째 요소의 주소"로 썼다. 이번에는 배열 <strong>전체를 하나의 변수로 보고</strong> 그 주소를 구해 본다. 배열에 <code>&amp;</code>를 쓰면 <strong>배열 전체를 가리키는 주소</strong>가 된다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">int ary[5];</code></pre></div>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>ary  → 첫 요소(int 4바이트)를 가리키는 주소
+&amp;ary → 배열 전체(int 5칸, 20바이트)를 가리키는 주소</code></pre></div>
+<p>둘 다 값은 같은 시작 위치지만, <strong>가리키는 대상의 크기가 다르다.</strong> 그래서 1을 더하면 결과가 달라진다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int ary[5];
+
+    printf("ary + 1 은 ary 보다 %d 바이트 뒤\n", (int)((char *)(ary + 1) - (char *)ary));
+    printf("&amp;ary + 1 은 &amp;ary 보다 %d 바이트 뒤\n", (int)((char *)(&amp;ary + 1) - (char *)&amp;ary));
+    printf("ary 와 &amp;ary 는 같은 주소인가? %d\n", (void *)ary == (void *)&amp;ary);
+    printf("sizeof(ary)    = %d\n", (int)sizeof(ary));
+    printf("sizeof(ary[0]) = %d\n", (int)sizeof(ary[0]));
+
+    return 0;
+}</code></pre></div>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>ary + 1 은 ary 보다 4 바이트 뒤
+&amp;ary + 1 은 &amp;ary 보다 20 바이트 뒤
+ary 와 &amp;ary 는 같은 주소인가? 1
+sizeof(ary)    = 20
+sizeof(ary[0]) = 4</code></pre></div>
+<p>(책의 실행 결과에서 4차이, 20차이가 이 값이다.)</p>
+<p>이 차이를 이해하는 두 가지 규칙이 있다.</p>
+<p><strong>규칙 1. 배열은 전체가 하나의 논리적인 변수다.</strong></p>
+<p><code>int ary[5];</code>에서 <code>ary</code>는 크기가 20바이트이고 "<code>int</code> 5개짜리 배열"이라는 자료형 정보를 가진다. 배열 전체가 변수 하나처럼 쓰이므로 변수에 쓰는 연산자를 배열에도 쓸 수 있다.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>쓰기</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sizeof(ary)</code></td>
+<td>배열 전체의 크기 (20)</td>
+</tr>
+<tr>
+<td><code>&amp;ary</code></td>
+<td>배열 전체의 시작 주소, 배열 전체를 가리키는 주소</td>
+</tr>
+</tbody>
+</table></div>
+<p>단, 배열은 논리적 변수일 뿐이라 대입 연산자 왼쪽에는 쓸 수 없다. <code>ary = 10;</code>은 5개 요소 중 어디에 넣을지 모르니 에러다.</p>
+<p><strong>규칙 2. 배열의 주소에 정수를 더하면 배열 전체의 크기를 곱해서 더한다.</strong></p>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>ary + 1   →  100 + (1 * sizeof(ary[0]))  →  100 + (1 * 4)   →  104
+&amp;ary + 1  →  100 + (1 * sizeof(ary))     →  100 + (1 * 20)  →  120</code></pre></div>
+<p><code>&amp;ary + 1</code>은 배열이 할당된 메모리 <strong>바로 뒤</strong>를 가리키므로 특별한 경우가 아니면 쓰지 않는다. 주로 2차원 이상의 배열에서 배열의 주소를 쓴다.</p>
+<p><strong>"배열의 크기"라는 말</strong>: 이 책에서는 메모리에 할당된 <strong>전체 바이트 수</strong>라는 뜻으로 쓴다. 일반적으로 "배열의 크기"는 요소의 개수를 말하기도 해서, "요소의 개수"와 "메모리 크기(바이트)"를 구분해서 읽어야 헷갈리지 않는다.</p>
+<div class="sec-label">SECTION 09</div><h2 id="2_1">2차원 배열과 배열 포인터</h2>
+<p>2차원 배열은 <strong>1차원 배열을 요소로 가진 배열</strong>이다. 그러니 배열명(첫 요소의 주소)은 <strong>"1차원 배열의 주소"</strong>가 된다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">int ary[3][4];</code></pre></div>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>ary ──→ [int][int][int][int]   ← ary[0] (첫 번째 부분배열)
+        [int][int][int][int]   ← ary[1]
+        [int][int][int][int]   ← ary[2]</code></pre></div>
+<p>이 값을 저장하려면 "int 4개짜리 배열을 가리키는 포인터"인 <strong>배열 포인터</strong>가 필요하다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">int (*pa)[4];     // int형 변수 4개의 배열을 가리키는 배열 포인터</code></pre></div>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>int (*pa)[4];
+ │    │   └ 가리키는 것은 int 4개의 1차원 배열
+ │    └ pa 는 포인터 (괄호로 묶어서 먼저 읽는다)
+ └ 배열 요소의 자료형</code></pre></div>
+<p><strong>포인터 배열 vs 배열 포인터</strong> (이름이 비슷해서 헷갈리는 부분)</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>구분</th>
+<th>선언</th>
+<th>정체</th>
+<th>크기 (이 컴퓨터)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>포인터 배열</td>
+<td><code>int *pary[4];</code></td>
+<td><strong>포인터 4개</strong>가 모인 배열 (14-2)</td>
+<td>8 × 4 = 32</td>
+</tr>
+<tr>
+<td>배열 포인터</td>
+<td><code>int (*pa)[4];</code></td>
+<td><strong>배열 한 개를 가리키는 포인터 1개</strong></td>
+<td>8</td>
+</tr>
+</tbody>
+</table></div>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int *pary[4];                 // 포인터 배열: 요소가 int * 인 배열 (4칸)
+    int (*pa)[4];                 // 배열 포인터: int 4칸짜리 배열을 가리키는 포인터 (1개)
+
+    printf("sizeof(pary) = %d\n", (int)sizeof(pary));
+    printf("sizeof(pa)   = %d\n", (int)sizeof(pa));
+    return 0;
+}</code></pre></div>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>sizeof(pary) = 32
+sizeof(pa)   = 8</code></pre></div>
+<p>읽는 요령은 <strong>괄호가 있으면 <code>*</code>가 먼저 묶인다</strong>는 것이다. <code>(*pa)</code>는 "pa는 포인터"라는 뜻이라 뒤의 <code>[4]</code>는 가리키는 배열의 크기가 된다. 괄호가 없는 <code>*pary[4]</code>는 <code>[4]</code>가 <code>pary</code>에 먼저 붙어서 "4칸짜리 배열(<code>pary[4]</code>)인데 그 요소가 <code>int *</code>"가 된다. 괄호 하나로 뜻이 완전히 달라지니 꼭 주의한다.</p>
+<p>배열 포인터에 2차원 배열의 이름을 저장하면 포인터를 배열명처럼 쓸 수 있다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int ary[3][4] = { {1,2,3,4}, {5,6,7,8}, {9,10,11,12} };
+    int (*pa)[4];                          // int형 변수 4개의 배열을 가리키는 배열 포인터
+    int i, j;
+
+    pa = ary;
+    for (i = 0; i &lt; 3; i++)
+    {
+        for (j = 0; j &lt; 4; j++)
+        {
+            printf("%5d", pa[i][j]);       // pa를 2차원 배열처럼 사용
+        }
+        printf("\n");
+    }
+
+    return 0;
+}</code></pre></div>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>    1    2    3    4
+    5    6    7    8
+    9   10   11   12</code></pre></div>
+<p><code>pa = ary;</code>로 저장한 뒤 <code>pa[i][j]</code>로 2차원 배열처럼 쓴다. 이 예제는 사실 <code>ary</code>를 직접 쓰는 게 더 간단하지만, <strong>2차원 배열을 출력하는 함수</strong>를 만들 때는 매개변수로 배열 포인터가 꼭 필요하다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+
+void print_ary(int (*pa)[4]);
+
+int main(void)
+{
+    int ary[3][4] = { {1,2,3,4}, {5,6,7,8}, {9,10,11,12} };
+
+    print_ary(ary);                        // 배열명을 인수로 주고 함수 호출
+
+    return 0;
+}
+
+void print_ary(int (*pa)[4])               // 매개변수는 배열 포인터
+{
+    int i, j;
+
+    for (i = 0; i &lt; 3; i++)
+    {
+        for (j = 0; j &lt; 4; j++)
+        {
+            printf("%5d", pa[i][j]);       // pa를 2차원 배열처럼 사용
+        }
+        printf("\n");
+    }
+}</code></pre></div>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>    1    2    3    4
+    5    6    7    8
+    9   10   11   12</code></pre></div>
+<p><code>print_ary(ary);</code>처럼 2차원 배열명을 인수로 주면 함수에는 <strong>첫 번째 부분배열의 주소</strong>가 전달된다. 그 값을 받는 매개변수가 <code>int (*pa)[4]</code>이고, 함수 안에서는 <code>pa[i][j]</code>로 2차원 배열처럼 쓴다.</p>
+<div class="sec-label">SECTION 10</div><h2 id="2-2">2차원 배열 요소의 2가지 의미</h2>
+<p>2차원 배열에는 "배열 요소"가 두 가지 의미로 있다.</p>
+<ul>
+<li><strong>논리적 요소</strong>: 개념적으로 2차원 배열의 요소는 1차원 배열이다. <code>ary[0]</code>, <code>ary[1]</code>, <code>ary[2]</code>가 부분배열이고 3개다.</li>
+<li><strong>물리적 요소</strong>: 실제 데이터가 저장되는 칸은 <code>int</code> 하나하나다. 12개다.</li>
+</ul>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">int ary[3][4];</code></pre></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>질문</th>
+<th>답</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>논리적 배열 요소의 개수</td>
+<td>3개 (부분배열 3개)</td>
+</tr>
+<tr>
+<td>물리적 배열 요소의 개수</td>
+<td>12개 (int 12개)</td>
+</tr>
+</tbody>
+</table></div>
+<div class="sec-label">SECTION 11</div><h2 id="2_2">2차원 배열의 요소를 참조하는 원리</h2>
+<p>2차원 배열의 모든 칸은 메모리에 <strong>연속으로</strong> 할당된다. 이 공간을 2차원처럼 쓸 수 있는 건 배열명이 "1차원 배열의 주소"라서 1차원 배열 전체를 가리키기 때문이다.</p>
+<p><code>int ary[3][4] = {{1,2,3,4}, {5,6,7,8}, {9,10,11,12}};</code>가 100번지에서 시작한다고 가정하고(책의 가정), 일곱 번째 물리적 요소 <code>7</code>(<code>ary[1][2]</code>)을 찾아가 보자.</p>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>ary[0]:  100  104  108  112     →  1  2  3  4
+ary[1]:  116  120  124  128     →  5  6  7  8      ← 7은 124번지
+ary[2]:  132  136  140  144     →  9 10 11 12</code></pre></div>
+<ol>
+<li><code>ary</code>는 첫 번째 부분배열의 주소다. 한 부분배열의 크기는 16바이트(4 × 4)이므로 <code>ary + 1</code>은 <code>100 + 16 = 116</code>번지, 즉 <strong>두 번째 부분배열</strong>의 주소다.</li>
+<li><code>ary + 1</code>은 주소다. 간접 참조로 부분배열 자체를 꺼낸다: <code>*(ary + 1)</code> → <code>ary[1]</code>.</li>
+<li>부분배열 이름 <code>ary[1]</code>은 그 배열의 <strong>첫 요소(int)의 주소</strong>로 쓰인다 (116번지). 요소는 int이니 <code>+ 2</code>는 <code>116 + 2 × 4 = 124</code>번지다: <code>*(ary + 1) + 2</code>.</li>
+<li>124번지에 간접 참조를 한 번 더 하면 값이 나온다: <code>*(*(ary + 1) + 2)</code> → <code>ary[1][2]</code>.</li>
+</ol>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>ary + 1                →  100 + (1 * 16)  = 116    (두 번째 부분배열의 주소)
+*(ary + 1)             →  ary[1]                   (두 번째 부분배열)
+*(ary + 1) + 2         →  116 + (2 * 4)   = 124    (7이 있는 칸의 주소)
+*(*(ary + 1) + 2)      →  ary[1][2]       = 7</code></pre></div>
+<p>여기서 헷갈리기 쉬운 점이 하나 있다. <code>(ary + 1) + 2</code>는 <code>ary + 3</code>과 같다. <code>ary + 1</code>이 이미 <strong>부분배열 단위</strong>(16바이트)의 주소라서 2를 더하면 16 × 2가 더해지기 때문이다. 그래서 간접 참조(<code>*</code>)로 한 번 "int 단위 주소"로 바꾼 다음에 2를 더해야 한다.</p>
+<p>직접 확인한 결과다 (책 가정 100번지 대신 처음 위치에서 몇 바이트 뒤인지로 출력했다).</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int ary[3][4] = { {1,2,3,4}, {5,6,7,8}, {9,10,11,12} };
+    int *base = &amp;ary[0][0];
+
+    printf("ary + 1                = 처음에서 %d바이트 뒤\n", (int)((char *)(ary + 1) - (char *)ary));
+    printf("*(ary + 1)             = ary[1] 인가? %d\n", *(ary + 1) == ary[1]);
+    printf("*(ary + 1) + 2         = 처음에서 %d바이트 뒤\n", (int)((char *)(*(ary + 1) + 2) - (char *)ary));
+    printf("*(*(ary + 1) + 2)      = %d\n", *(*(ary + 1) + 2));
+    printf("ary[1][2]              = %d\n", ary[1][2]);
+    printf("base[6]                = %d\n", base[6]);
+
+    printf("&amp;ary, ary, &amp;ary[0], ary[0], &amp;ary[0][0] 모두 같은 주소? %d\n",
+           (void *)&amp;ary == (void *)ary &amp;&amp; (void *)ary == (void *)&amp;ary[0] &amp;&amp;
+           (void *)&amp;ary[0] == (void *)ary[0] &amp;&amp; (void *)ary[0] == (void *)&amp;ary[0][0]);
+
+    printf("sizeof(ary)         = %d\n", (int)sizeof(ary));
+    printf("sizeof(&amp;ary[0])     = %d\n", (int)sizeof(&amp;ary[0]));
+    printf("sizeof(ary[0])      = %d\n", (int)sizeof(ary[0]));
+    printf("sizeof(&amp;ary[0][0])  = %d\n", (int)sizeof(&amp;ary[0][0]));
+    return 0;
+}</code></pre></div>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>ary + 1                = 처음에서 16바이트 뒤
+*(ary + 1)             = ary[1] 인가? 1
+*(ary + 1) + 2         = 처음에서 24바이트 뒤
+*(*(ary + 1) + 2)      = 7
+ary[1][2]              = 7
+base[6]                = 7
+&amp;ary, ary, &amp;ary[0], ary[0], &amp;ary[0][0] 모두 같은 주소? 1
+sizeof(ary)         = 48
+sizeof(&amp;ary[0])     = 8
+sizeof(ary[0])      = 16
+sizeof(&amp;ary[0][0])  = 8</code></pre></div>
+<p>처음에서 24바이트 뒤는 책에서 124번지(100 + 24)다.</p>
+<p><strong>같은 주소를 가리키는 5가지</strong></p>
+<p><code>int ary[3][4];</code>에서 아래 다섯 개는 모두 <strong>같은 시작 위치</strong>(값)를 가진다.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>식</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① <code>&amp;ary</code></td>
+<td>2차원 배열 전체의 주소</td>
+</tr>
+<tr>
+<td>② <code>ary</code></td>
+<td>첫 번째 부분배열의 주소</td>
+</tr>
+<tr>
+<td>③ <code>&amp;ary[0]</code></td>
+<td>첫 번째 부분배열의 주소</td>
+</tr>
+<tr>
+<td>④ <code>ary[0]</code></td>
+<td>첫 번째 부분배열의 첫 번째 배열 요소의 주소</td>
+</tr>
+<tr>
+<td>⑤ <code>&amp;ary[0][0]</code></td>
+<td>첫 번째 부분배열의 첫 번째 배열 요소의 주소</td>
+</tr>
+</tbody>
+</table></div>
+<p>하지만 <strong>가리키는 자료형이 다르면 같다고 할 수 없다.</strong> ②와 ③, ④와 ⑤만 서로 같은 종류다. ②와 ③의 차이는, ②(<code>ary</code>)는 <strong>배열</strong>이라 변수처럼 <code>sizeof</code>를 쓰면 배열 크기가 나오고 ③(<code>&amp;ary[0]</code>)은 <strong>단순한 주소</strong>라서 포인터 크기가 나온다는 점이다. ④와 ⑤도 마찬가지다.</p>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>sizeof(ary)          →  배열 전체의 크기 48바이트
+sizeof(&amp;ary[0])      →  주소의 크기 (포인터 크기)
+sizeof(ary[0])       →  부분배열 전체의 크기 16바이트
+sizeof(&amp;ary[0][0])   →  주소의 크기 (포인터 크기)</code></pre></div>
+<div class="sec-label">SECTION 12</div><h2 id="15-1_1">15-1 마무리</h2>
+<p><strong>5가지 키워드로 끝내는 핵심 포인트</strong></p>
+<ul>
+<li>포인터도 하나의 변수이므로 그 <strong>주소</strong>가 있다.</li>
+<li>이중 포인터에 간접 참조 연산자 <code>*</code>를 사용하면 <strong>단일 포인터</strong>가 된다.</li>
+<li>2차원 배열의 배열명은 첫 번째 <strong>부분배열의 주소</strong>가 된다.</li>
+<li><strong>배열 포인터</strong>에 간접 참조 연산자를 사용하면 가리키는 배열이 된다.</li>
+</ul>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>구분</th>
+<th>기능</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>이중 포인터</td>
+<td>선언 방법</td>
+<td><code>int **p;</code></td>
+</tr>
+<tr>
+<td></td>
+<td>사용 예 1</td>
+<td>포인터를 교환하는 함수의 매개변수로 사용</td>
+</tr>
+<tr>
+<td></td>
+<td>사용 예 2</td>
+<td>포인터 배열을 처리하는 함수의 매개변수로 사용</td>
+</tr>
+<tr>
+<td>배열 포인터</td>
+<td>선언 방법</td>
+<td><code>int (*pa)[4];</code></td>
+</tr>
+<tr>
+<td></td>
+<td>의미</td>
+<td>int형 변수 4개짜리 1차원 배열을 가리킨다</td>
+</tr>
+<tr>
+<td></td>
+<td>사용 예</td>
+<td>2차원 배열의 배열명을 받는 함수의 매개변수에 사용</td>
+</tr>
+</tbody>
+</table></div>
+<div class="sec-label">SECTION 13</div><h2 id="15-1_2">15-1 확인 문제</h2>
+<p><strong>1번. 다음과 같이 변수가 선언되고 그림처럼 메모리에 할당되어 있을 때 출력문의 실행 결과를 적어라.</strong> (100, 200, 300은 각 변수의 주소)</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">double grade = 4.5;
+double *pg = &amp;grade;
+double **ppg = &amp;pg;
+
+printf("%.1lf\n", **ppg);
+printf("%u\n", &amp;ppg);
+printf("%u\n", *&amp;pg);
+printf("%u\n", *ppg);
+printf("%u\n", &amp;*ppg);</code></pre></div>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>ppg (300번지, 값 200) ──→ pg (200번지, 값 100) ──→ grade (100번지, 값 4.5)</code></pre></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>출력문</th>
+<th>풀이</th>
+<th>결과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>**ppg</code></td>
+<td>ppg → pg → grade, 화살표 두 번</td>
+<td><strong>4.5</strong></td>
+</tr>
+<tr>
+<td><code>&amp;ppg</code></td>
+<td>ppg 자신의 주소</td>
+<td><strong>300</strong></td>
+</tr>
+<tr>
+<td><code>*&amp;pg</code></td>
+<td><code>&amp;pg</code>는 pg의 주소(200), 그 주소에 <code>*</code>를 하면 다시 pg. pg의 값</td>
+<td><strong>100</strong></td>
+</tr>
+<tr>
+<td><code>*ppg</code></td>
+<td>ppg가 가리키는 pg. pg의 값</td>
+<td><strong>100</strong></td>
+</tr>
+<tr>
+<td><code>&amp;*ppg</code></td>
+<td><code>*ppg</code>가 pg이고, 그 <code>&amp;</code>는 pg의 주소</td>
+<td><strong>200</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>*&amp;</code>는 서로 상쇄된다. 주소를 구하고 바로 그 주소를 따라가면 원래 변수로 돌아오니, <code>*&amp;pg</code>는 <code>pg</code>와 같고 <code>&amp;*ppg</code>는 <code>&amp;pg</code>와 같다. 쓰신 답은 첫 줄 4.5, 둘째 줄 300까지는 맞다. 셋째·넷째 줄은 글씨가 지우고 다시 쓰신 것처럼 보여서 정확히 읽히지 않으니, 위 표(100, 100, 200)와 비교해서 확인해 보면 된다.</p>
+<p><strong>2번. 다음 프로그램의 실행 결과를 적어라.</strong></p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int a = 10, b = 20;
+    int *pa = &amp;a, *pb = &amp;b;
+    int **ppa = &amp;pa, **ppb = &amp;pb;
+    int *pt;
+
+    pt = *ppa;
+    *ppa = *ppb;
+    *ppb = pt;
+
+    printf("a:%d, b:%d\n", a, b);
+    printf("*pa:%d, *pb:%d\n", *pa, *pb);
+
+    return 0;
+}</code></pre></div>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>a:10, b:20
+*pa:20, *pb:10</code></pre></div>
+<p><code>a</code>, <code>b</code>는 건드리지 않았다. 바뀐 건 <code>pa</code>, <code>pb</code>가 <strong>가리키는 방향</strong>이다. 이건 앞의 <code>swap_ptr</code>와 같은 3단계 교환이다.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>단계</th>
+<th>코드</th>
+<th>결과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>①</td>
+<td><code>pt = *ppa;</code></td>
+<td><code>pt</code>가 <code>a</code>를 가리킨다 (pa의 값을 복사)</td>
+</tr>
+<tr>
+<td>②</td>
+<td><code>*ppa = *ppb;</code></td>
+<td><code>pa</code>가 <code>b</code>를 가리킨다</td>
+</tr>
+<tr>
+<td>③</td>
+<td><code>*ppb = pt;</code></td>
+<td><code>pb</code>가 <code>a</code>를 가리킨다</td>
+</tr>
+</tbody>
+</table></div>
+<p>그래서 <code>a</code>와 <code>b</code>는 그대로 10, 20이고, <code>*pa</code>는 <code>b</code>의 값 20, <code>*pb</code>는 <code>a</code>의 값 10이다. 쓰신 답과 같다.</p>
+<p><strong>3번. 다음과 같이 배열이 선언되어 있을 때 ①~⑤의 각 값을 저장할 포인터를 선언하라 (변수명은 p).</strong></p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">char *ps[5] = {"baseball", "football", "volleyball", "swimming", "golf"};
+int ary[2][3] = { {1,2,3}, {4,5,6} };</code></pre></div>
+<p>문제가 하는 말은 <strong>"<code>p = 값;</code>이 에러 없이 되도록 p를 선언하라"</strong>이다. 푸는 순서는 두 단계다.</p>
+<ol>
+<li>그 값이 <strong>무엇의 주소인지</strong> 알아낸다.</li>
+<li>그 "무엇" 앞에 <code>*</code>를 붙여 포인터로 선언한다.</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>값</th>
+<th>무엇의 주소인가</th>
+<th>정답</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① <code>ps</code></td>
+<td>배열명은 첫 요소의 주소. 첫 요소는 <code>char *</code>이니, <code>char *</code>의 주소</td>
+<td><code>char **p;</code></td>
+</tr>
+<tr>
+<td>② <code>ary</code></td>
+<td>2차원 배열명은 첫 부분배열(int 3칸 배열)의 주소</td>
+<td><code>int (*p)[3];</code></td>
+</tr>
+<tr>
+<td>③ <code>ary[0]</code></td>
+<td>첫 부분배열의 이름 = 그 배열의 첫 요소(int)의 주소</td>
+<td><code>int *p;</code></td>
+</tr>
+<tr>
+<td>④ <code>&amp;ps[2]</code></td>
+<td><code>ps[2]</code>는 <code>char *</code>이고, 그 <code>&amp;</code>이니 <code>char *</code>의 주소</td>
+<td><code>char **p;</code></td>
+</tr>
+<tr>
+<td>⑤ <code>&amp;ary</code></td>
+<td>배열 전체(int 2×3)의 주소</td>
+<td><code>int (*p)[2][3];</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>②와 ⑤처럼 <strong>배열을 통째로 가리킬 때</strong>는 <code>*p</code>를 괄호로 묶는다. 괄호가 없으면 포인터 배열이 되어 뜻이 달라진다.</p>
+<p>직접 컴파일해서 확인해 봤다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    char *ps[5] = {"baseball", "football", "volleyball", "swimming", "golf"};
+    int ary[2][3] = { {1,2,3}, {4,5,6} };
+
+    char **p1 = ps;              // ① ps
+    int (*p2)[3] = ary;          // ② ary
+    int *p3 = ary[0];            // ③ ary[0]
+    char **p4 = &amp;ps[2];          // ④ &amp;ps[2]
+    int (*p5)[2][3] = &amp;ary;      // ⑤ &amp;ary
+
+    printf("%s\n", p1[1]);               // football
+    printf("%d\n", p2[1][2]);            // 6
+    printf("%d\n", p3[2]);               // 3
+    printf("%s\n", *p4);                 // volleyball
+    printf("%d\n", (*p5)[1][0]);         // 4
+    return 0;
+}</code></pre></div>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>football
+6
+3
+volleyball
+4</code></pre></div>
+<p><code>p1[1]</code>이 football, <code>p2[1][2]</code>가 6, <code>p3[2]</code>가 3, <code>*p4</code>가 volleyball, <code>(*p5)[1][0]</code>이 4로, 다섯 개 모두 에러 없이 연결된다.</p>
+    </article>
+    <div class="pager"><a class="prev" href="../ch14/">← 14 다차원 배열과 포인터 배열</a></div>
+  </main>
+</div>
+<footer class="foot"><div class="wrap"><span>혼자 공부하는 C언어 · 개인 학습 노트</span><span>예제 코드는 직접 컴파일해서 확인했습니다</span></div></footer>
+<script src="../assets/main.js?v=2"></script>
+</body>
+</html>
