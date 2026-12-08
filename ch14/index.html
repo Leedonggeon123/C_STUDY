@@ -19,9 +19,9 @@
   <aside class="side">
     <div class="bignum">14</div>
     <h1>다차원 배열과 포인터 배열</h1>
-    <p class="desc">2차원 배열의 선언과 초기화, 행·열 첨자와 이중 for문, 메모리 속 2차원 배열, 2차원 char 배열과 문자열, 3차원 배열</p>
+    <p class="desc">2차원 배열의 선언과 초기화, 이중 for문, 메모리 속 2차원 배열, 2차원 char 배열, 3차원 배열, 포인터 배열과 문자열, 포인터 배열을 2차원 배열처럼 쓰기, 가로 세로의 합 구하기</p>
     <div class="toc-label">IN THIS CHAPTER</div>
-    <nav class="toc"><a href="#14-1">14-1 다차원 배열</a><a href="#for">이중 for문으로 입력받고 계산하기</a><a href="#2">메모리 속 2차원 배열</a><a href="#2_1">2차원 배열 초기화</a><a href="#_1">행의 수 구하기: 부분 배열</a><a href="#2-char">2차원 char 배열과 문자열</a><a href="#3">3차원 배열</a><a href="#14-1_1">14-1 마무리</a><a href="#14-1_2">14-1 확인 문제</a></nav>
+    <nav class="toc"><a href="#14-1">14-1 다차원 배열</a><a href="#for">이중 for문으로 입력받고 계산하기</a><a href="#2">메모리 속 2차원 배열</a><a href="#2_1">2차원 배열 초기화</a><a href="#_1">행의 수 구하기: 부분 배열</a><a href="#2-char">2차원 char 배열과 문자열</a><a href="#3">3차원 배열</a><a href="#14-1_1">14-1 마무리</a><a href="#14-1_2" class="end">14-1 확인 문제</a><a href="#14-2">14-2 포인터 배열</a><a href="#_2">포인터 배열 선언</a><a href="#char">문자열 여러 개를 다루는 char 포인터 배열</a><a href="#_3">포인터 배열 초기화</a><a href="#2_2">2차원 배열처럼 활용하는 포인터 배열</a><a href="#2_3">포인터 배열을 2차원 배열처럼 쓸 수 있는 이유</a><a href="#14-2_1">14-2 마무리</a><a href="#14-2_2" class="end">14-2 확인 문제</a><a href="#_4">도전 실전 예제: 가로 세로의 합 구하기</a></nav>
   </aside>
   <main class="content">
     <article class="prose">
@@ -472,6 +472,412 @@ X . . . .           X . . . X
 <p>두 번째 대각선은 행이 하나 늘 때마다 열이 하나 줄어드니 <strong>행 + 열이 늘 같다.</strong> 첨자가 0~4이니 그 합이 항상 4다. 이 둘을 <strong><code>||</code>(또는)</strong> 으로 묶으면 "어느 한쪽이라도 맞으면 X"가 되어 X 모양이 나온다. 가운데 (2,2)는 두 조건을 모두 만족해서 한 번만 찍힌다. X는 모두 9개다.</p>
 <p><code>&amp;&amp;</code>(그리고)로 묶으면 두 조건을 동시에 만족하는 (2,2) 한 칸만 남으니 주의한다.</p>
 <p>①의 <code>i == j</code> 하나만 쓰면 대각선 한 줄만 나온다.</p>
+<div class="sec-label">SECTION 10</div><h2 id="14-2">14-2 포인터 배열</h2>
+<p>생일 초대장을 보낸다고 해 보자. 친구들의 주소가 여기저기 흩어져 있어도, 주소만 따로 모아 놓은 <strong>주소록</strong>이 있으면 반복해서 한 번에 다 보낼 수 있다. 포인터 배열이 바로 이 주소록이다. 흩어져 있는 데이터가 어디 있는지 그 <strong>주소만 배열에 모아 두고</strong>, 반복문으로 하나씩 처리한다.</p>
+<p><strong>용어 정리</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>포인터 배열 (pointer array)</td>
+<td>요소가 전부 포인터인 배열. 주소를 여러 개 모아 둔 배열</td>
+</tr>
+<tr>
+<td>문자열 상수 (string literal)</td>
+<td><code>"dog"</code>처럼 큰따옴표로 쓴 문자열. 바꿀 수 없는 메모리 영역에 저장된다</td>
+</tr>
+<tr>
+<td>간접 참조</td>
+<td>포인터 앞에 <code>*</code>를 붙여 그 주소에 있는 값을 꺼내는 것</td>
+</tr>
+<tr>
+<td>부분 배열</td>
+<td><code>pary[0]</code>처럼 2차원 배열의 한 행을 뜻하는 이름</td>
+</tr>
+</tbody>
+</table></div>
+<div class="sec-label">SECTION 11</div><h2 id="_2">포인터 배열 선언</h2>
+<p>포인터도 변수라서 같은 종류의 포인터가 여러 개 필요하면 배열로 만드는 게 좋다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">int *pa;
+int *pb;                  // 같은 형태의 포인터 3개
+int *pc;
+
+int *pary[3];             // 포인터 배열로 한 번에 선언</code></pre></div>
+<p>선언 방식은 일반 배열과 똑같고 <strong>배열명 앞에 <code>*</code>만 붙는다.</strong> 읽는 법도 같다.</p>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>char *pary[5];
+ │    │    └ 배열 요소의 개수 (5개)
+ │    └ 배열 이름
+ └ 배열 요소의 자료형 (char를 가리키는 포인터)</code></pre></div>
+<p>즉 <code>char *pary[5];</code>는 "<code>char *</code>형 변수 5개가 모인 배열"이다. 요소 5개가 전부 포인터라서 주소를 저장할 칸이 5개 잡힌다. 위치에 따라 <code>*</code>가 붙는 곳이 달라지니, 아직은 "이름 앞의 <code>*</code>"로만 기억해 두자.</p>
+<div class="sec-label">SECTION 12</div><h2 id="char">문자열 여러 개를 다루는 char 포인터 배열</h2>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    char *pary[5];                  // 포인터 배열 선언. pointer와 array의 약어로 pary
+    int i;                          // 반복 제어 변수
+
+    pary[0] = "dog";                // 배열 요소에 문자열 대입
+    pary[1] = "elephant";
+    pary[2] = "horse";
+    pary[3] = "tiger";
+    pary[4] = "lion";
+
+    for (i = 0; i &lt; 5; i++)         // i는 0부터 4까지 다섯 번 반복
+    {
+        printf("%s\n", pary[i]);    // 배열 요소를 사용해 모든 문자열 출력
+    }
+
+    return 0;
+}</code></pre></div>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>dog
+elephant
+horse
+tiger
+lion</code></pre></div>
+<p><code>pary[0] = "dog";</code>처럼 대입하면 문자열 상수가 메모리 어딘가에 따로 저장되고, 포인터 배열에는 <strong>그 문자열의 첫 글자 주소</strong>가 들어간다.</p>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>pary[0] ─→ d o g \0
+pary[1] ─→ e l e p h a n t \0
+pary[2] ─→ h o r s e \0
+pary[3] ─→ t i g e r \0
+pary[4] ─→ l i o n \0</code></pre></div>
+<p><code>printf("%s\n", pary[i]);</code>에서 <code>%s</code>는 주소를 받아 그 주소부터 <code>'\0'</code>을 만날 때까지 출력한다. 그래서 <code>pary[i]</code>를 넘기면 그 요소가 가리키는 문자열이 통째로 출력된다.</p>
+<p><strong>포인터 배열은 연속해서 생성되나요?</strong></p>
+<p><code>pary[0]</code>~<code>pary[4]</code> 다섯 칸은 일반 배열처럼 메모리에 <strong>붙어서</strong> 놓인다(포인터 하나가 4바이트면 600, 604, 608, 612, 616번지처럼). 하지만 그 칸 안에 들어 있는 <strong>주소 값</strong>(100, 200, 300…)이 가리키는 문자열들은 각각 따로 저장돼서 <strong>서로 붙어 있지 않다.</strong> 연속인 것은 주소를 담은 칸이고, 가리키는 대상은 연속이 아니다.</p>
+<div class="sec-label">SECTION 13</div><h2 id="_3">포인터 배열 초기화</h2>
+<p>문자열 상수를 중괄호로 묶어서 초기화한다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">char *pary[5] = { "dog", "elephant", "horse", "tiger", "lion" };
+char animal[5][20] = { "dog", "elephant", "horse", "tiger", "lion" };   // 2차원 char 배열</code></pre></div>
+<p>쓰는 방법은 같지만 <strong>메모리에 저장되는 방식</strong>이 다르다.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>char 포인터 배열</th>
+<th>2차원 char 배열</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>선언</td>
+<td><code>char *pary[5]</code></td>
+<td><code>char animal[5][20]</code></td>
+</tr>
+<tr>
+<td>배열에 들어 있는 것</td>
+<td>문자열의 <strong>시작 주소</strong></td>
+<td>문자열 <strong>자체</strong> (글자들)</td>
+</tr>
+<tr>
+<td>문자열이 저장되는 곳</td>
+<td>따로 보관된 문자열 상수 영역</td>
+<td>배열 안</td>
+</tr>
+<tr>
+<td>글자 수정</td>
+<td>상수라서 바꾸면 안 된다</td>
+<td>가능</td>
+</tr>
+</tbody>
+</table></div>
+<p>컴파일해서 크기를 비교해 보면 차이가 확실히 보인다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    char *pary[5] = { "dog", "elephant", "horse", "tiger", "lion" };
+    char animal[5][20] = { "dog", "elephant", "horse", "tiger", "lion" };
+
+    printf("sizeof(pary)   = %d\n", (int)sizeof(pary));      // 주소 5개
+    printf("sizeof(pary[0])= %d\n", (int)sizeof(pary[0]));   // 주소 1개
+    printf("sizeof(animal) = %d\n", (int)sizeof(animal));    // 글자 칸 5 x 20
+
+    animal[0][0] = 'D';              // 2차원 배열은 글자를 바꿀 수 있다
+    printf("%s\n", animal[0]);
+
+    return 0;
+}</code></pre></div>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>sizeof(pary)   = 40
+sizeof(pary[0])= 8
+sizeof(animal) = 100
+Dog</code></pre></div>
+<p>포인터 배열은 주소 5개를 담는 크기(내 컴퓨터는 주소가 8바이트라 40, 4바이트면 20)이고, 2차원 배열은 글자 칸 5 × 20 = 100바이트를 전부 차지한다. 대신 <code>animal[0][0] = 'D';</code>처럼 글자를 바꿀 수 있다. 포인터 배열이 가리키는 <code>"dog"</code> 같은 문자열 상수는 바꾸면 안 된다.</p>
+<div class="sec-label">SECTION 14</div><h2 id="2_2">2차원 배열처럼 활용하는 포인터 배열</h2>
+<p><code>int</code> 포인터 배열도 쓸 수 있다. <strong>1차원 배열 여러 개를 포인터 배열에 묶으면 2차원 배열처럼</strong> 쓸 수 있다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int ary1[4] = { 1, 2, 3, 4 };           // 1차원 배열의 선언과 초기화
+    int ary2[4] = { 11, 12, 13, 14 };
+    int ary3[4] = { 21, 22, 23, 24 };
+    int *pary[3] = { ary1, ary2, ary3 };    // 포인터 배열에 각 배열명 초기화
+    int i, j;                               // 반복 제어 변수
+
+    for (i = 0; i &lt; 3; i++)                 // 3행 반복
+    {
+        for (j = 0; j &lt; 4; j++)             // 4열 반복
+        {
+            printf("%5d", pary[i][j]);      // 2차원 배열처럼 출력
+        }
+        printf("\n");                       // 한 행을 출력한 후에 줄 바꿈
+    }
+
+    return 0;
+}</code></pre></div>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>    1    2    3    4
+   11   12   13   14
+   21   22   23   24</code></pre></div>
+<p>핵심은 이 두 줄이다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">int ary1[4] = { 1, 2, 3, 4 };       // 요소가 4개인 int 배열 3개
+int *pary[3] = { ary1, ary2, ary3 };   // 배열명(= 첫 요소의 주소)을 포인터 배열에 저장</code></pre></div>
+<p>배열명은 <strong>첫 번째 요소의 주소</strong>이고, <code>int</code>를 가리키는 포인터에 저장할 수 있다. 그래서 요소가 3개인 포인터 배열에 배열명 3개를 넣을 수 있다. 초기화가 끝나면 포인터 배열의 각 요소가 1차원 배열 하나씩을 가리키게 된다.</p>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>pary[0] = 100 ─→ ary1: [ 1][ 2][ 3][ 4]   (100, 104, 108, 112번지)
+pary[1] = 200 ─→ ary2: [11][12][13][14]   (200, 204, 208, 212번지)
+pary[2] = 300 ─→ ary3: [21][22][23][24]   (300, 304, 308, 312번지)</code></pre></div>
+<p><code>pary[2]</code>는 ary3의 주소를 가진 포인터라서 <strong>ary3처럼 배열명으로 쓸 수 있다.</strong> 따라서 ary3의 세 번째 요소인 23은 이렇게 쓴다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int ary1[4] = { 1, 2, 3, 4 };
+    int ary2[4] = { 11, 12, 13, 14 };
+    int ary3[4] = { 21, 22, 23, 24 };
+    int *pary[3] = { ary1, ary2, ary3 };
+
+    printf("%d\n", pary[2][2]);          // 배열 표현
+    printf("%d\n", *(pary[2] + 2));      // 포인터 표현
+    printf("%d\n", ary3[2]);             // ary3의 세 번째 요소
+
+    return 0;
+}</code></pre></div>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>23
+23
+23</code></pre></div>
+<p>결국 포인터 배열 <code>pary</code>는 1차원 배열 3개를 요소로 가진 <strong>2차원 배열의 배열명처럼</strong> 쓰이고, <code>pary[0]</code>, <code>pary[1]</code>, <code>pary[2]</code>는 2차원 배열의 부분 배열 구실을 한다.</p>
+<p><strong>각 배열 요소의 개수가 다르면?</strong></p>
+<p>2차원 배열과 다르게 각 행이 <strong>같은 길이일 필요가 없다.</strong> 세 번째 배열을 <code>ary3[5] = { 21, 22, 23, 24, 25 };</code>로 늘려도 실행에는 지장이 없다. 다만 반복문 범위를 맞춰 줘야 한다. 이번에는 두 번째 배열만 5칸으로 만들고 열을 5번 반복해 보자.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int ary1[4] = { 1, 2, 3, 4 };
+    int ary2[5] = { 11, 12, 13, 14 };       // 요소는 5개, 초깃값은 4개 → 마지막은 0
+    int ary3[4] = { 21, 22, 23, 24 };
+    int *pary[3] = { ary1, ary2, ary3 };
+    int j;
+
+    for (j = 0; j &lt; 5; j++)
+    {
+        printf("%5d", pary[1][j]);          // ary2만 5칸을 모두 읽는다
+    }
+    printf("\n");
+    printf("ary1 주소 %p, ary2 주소 %p, ary3 주소 %p\n", (void *)ary1, (void *)ary2, (void *)ary3);
+
+    return 0;
+}</code></pre></div>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>   11   12   13   14    0
+ary1 주소 0x7ffea1ba8ba0, ary2 주소 0x7ffea1ba8bc0, ary3 주소 0x7ffea1ba8bb0</code></pre></div>
+<p><code>ary2</code>의 다섯 번째 요소는 0이 출력된다(초깃값을 4개만 주면 나머지는 0). 반대로 첫 번째 배열을 5번째까지 읽으면 <strong>배열 밖의 쓰레기 값</strong>이 나온다. 각 배열이 메모리에 붙어서 할당되는 게 아니라서 그 뒤에 뭐가 있는지 모르기 때문이다. 주소 값은 실행할 때마다 달라진다. 이런 건 직접 코드를 고쳐서 돌려 보며 확인하는 게 오래 기억에 남는다.</p>
+<div class="sec-label">SECTION 15</div><h2 id="2_3">포인터 배열을 2차원 배열처럼 쓸 수 있는 이유</h2>
+<p>포인터 연산 때문이다. 포인터는 자신이 가리키는 변수의 형태(크기)를 알고 있어서, 정수를 더하면 <strong>그 크기만큼 건너뛴 위치</strong>를 계산한다. <code>pary[2][2]</code>를 포인터 표현으로 바꾸면 이렇다.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>배열 표현</th>
+<th>포인터 표현</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pary[2][2]</code></td>
+<td><code>*(pary[2] + 2)</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>계산 과정은 다음과 같다.</p>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>*(pary[2] + 2)
+→ *(300 + (2 * sizeof(int)))     pary[2]에 든 값은 300번지
+→ *(300 + 8)
+→ *(308)                          308번지가 ary3의 세 번째 요소
+→ 23</code></pre></div>
+<p><code>pary[2]</code>는 <code>int</code>형을 가리키는 포인터이고 그 값이 300이다. 여기에 2를 더하면 <code>int</code> 크기(4)를 곱해서 8을 더하므로 308이 된다. 그 308번지에 <strong>간접 참조(<code>*</code>)</strong>를 하면 그곳에 저장된 값 23을 꺼낼 수 있다.</p>
+<div class="sec-label">SECTION 16</div><h2 id="14-2_1">14-2 마무리</h2>
+<p><strong>3가지 키워드로 끝내는 핵심 포인트</strong></p>
+<ul>
+<li>포인터 배열을 선언하고 사용하는 방법은 일반 배열과 같다.</li>
+<li>char 포인터 배열을 이용하면 여러 개의 문자열을 다루기에 편하다.</li>
+<li>포인터 배열을 사용하면 1차원 배열을 모아 2차원 배열처럼 쓸 수 있다.</li>
+</ul>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>항목</th>
+<th>char 포인터 배열</th>
+<th>int 포인터 배열</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>선언 방법</td>
+<td><code>char *pary[5];</code></td>
+<td><code>int *pary[3];</code></td>
+</tr>
+<tr>
+<td>요소의 사용</td>
+<td><code>pary[0] = "apple";</code></td>
+<td><code>int ary[4];</code> 후 <code>pary[0] = ary;</code></td>
+</tr>
+<tr>
+<td>초기화 방법</td>
+<td><code>char *ary[5] = { "tiger", "dog", "lion", "giraffe", "cat" };</code></td>
+<td><code>int ary1[4], ary2[4], ary3[4];</code> 후 <code>int *pary[3] = { ary1, ary2, ary3 };</code></td>
+</tr>
+</tbody>
+</table></div>
+<div class="sec-label">SECTION 17</div><h2 id="14-2_2">14-2 확인 문제</h2>
+<p><strong>1번. 다음 5개의 문자열 상수를 저장하기 위한 포인터 배열을 선언하고 초기화하라.</strong></p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    char *pary[5] = { "apple", "pear", "peach", "banana", "melon" };
+    int i;
+
+    for (i = 0; i &lt; 5; i++)
+    {
+        printf("%s\n", pary[i]);
+    }
+
+    return 0;
+}</code></pre></div>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>apple
+pear
+peach
+banana
+melon</code></pre></div>
+<p>정답은 <code>char *pary[5] = { "apple", "pear", "peach", "banana", "melon" };</code> 꼴이다. 직접 쓰신 답도 이 구조가 맞다. 요소가 다섯 개이니 <code>[5]</code>, 문자열 상수를 저장하니 <code>char *</code>다.</p>
+<p><strong>2번. 다음 프로그램의 실행 결과를 적어라.</strong></p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    char a[4][10] = { "horse", "fox", "hippo", "tiger" };
+    char *pa[] = { a[0], a[1], a[2], a[3] };
+    int count;
+    int i;
+
+    count = sizeof(pa) / sizeof(pa[0]);
+    printf("count = %d\n", count);
+    for (i = 0; i &lt; count; i++)
+    {
+        printf("%c", pa[i][i]);
+    }
+    printf("\n");
+
+    return 0;
+}</code></pre></div>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>count = 4
+hope</code></pre></div>
+<p><code>pa</code>는 4칸짜리 포인터 배열이라 <code>sizeof(pa) / sizeof(pa[0])</code>는 (전체 크기) ÷ (주소 하나의 크기) = 4다. 반복문은 <code>pa[i][i]</code>처럼 행 번호와 열 번호가 같은 글자를 고른다.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>i</th>
+<th>문자열</th>
+<th><code>pa[i][i]</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>horse</td>
+<td>h</td>
+</tr>
+<tr>
+<td>1</td>
+<td>fox</td>
+<td>o</td>
+</tr>
+<tr>
+<td>2</td>
+<td>hippo</td>
+<td>p</td>
+</tr>
+<tr>
+<td>3</td>
+<td>tiger</td>
+<td>e</td>
+</tr>
+</tbody>
+</table></div>
+<p>그래서 출력은 <code>hope</code>다. 직접 쓰신 답과 같다.</p>
+<p><strong>3번. 보기 중에서 배열 요소의 사용이 잘못된 것을 고르라.</strong></p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    char *pa = "apple";
+    char ary[] = "banana";
+    char *pary[4];
+
+    pary[1] = pa;            // ① 가능
+    pary[2] = ary;           // ② 가능
+    pary[3] = "mango";       // ③ 가능
+    /* pary[4] = "orange"; */ // ④ 첨자가 0~3인데 4번째 칸은 없다 (배열 범위 초과)
+
+    printf("%s %s %s\n", pary[1], pary[2], pary[3]);
+    return 0;
+}</code></pre></div>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>apple banana mango</code></pre></div>
+<p><code>char *pary[4];</code>는 요소가 4개라서 첨자는 <strong>0~3</strong>이다. 그래서 ④ <code>pary[4] = "orange";</code>가 잘못이다. 첨자 4는 다섯 번째 칸이라 배열을 벗어난다. 나머지 ①②③은 모두 주소를 대입하는 올바른 문장이다. 문자열 상수 <code>"mango"</code>나 문자 배열명 <code>ary</code>, 포인터 <code>pa</code>는 전부 <code>char *</code>에 넣을 수 있는 주소다. 직접 고르신 답 ④가 맞다.</p>
+<div class="sec-label">SECTION 18</div><h2 id="_4">도전 실전 예제: 가로 세로의 합 구하기</h2>
+<p><strong>문제</strong>: 5행 6열의 2차원 배열을 선언하고 4행 5열 부분은 1부터 20까지 초기화한다. 마지막 열 요소에는 <strong>각 행의 합</strong>을, 마지막 행 요소에는 <strong>각 열의 합</strong>을 저장한 뒤 전체 배열을 출력한다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int num[5][6] = { {1,2,3,4,5}, {6,7,8,9,10}, {11,12,13,14,15}, {16,17,18,19,20} };
+    int i, j;
+
+    for (i = 0; i &lt; 4; i++)
+    {
+        for (j = 0; j &lt; 5; j++)
+        {
+            num[i][5] += num[i][j];      // 각 행의 합 → 마지막 열
+            num[4][j] += num[i][j];      // 각 열의 합 → 마지막 행
+            num[4][5] += num[i][j];      // 전체 합 → 오른쪽 아래 구석
+        }
+    }
+
+    for (i = 0; i &lt; 5; i++)
+    {
+        for (j = 0; j &lt; 6; j++)
+        {
+            printf("%5d", num[i][j]);
+        }
+        printf("\n");
+    }
+
+    return 0;
+}</code></pre></div>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>    1    2    3    4    5   15
+    6    7    8    9   10   40
+   11   12   13   14   15   65
+   16   17   18   19   20   90
+   34   38   42   46   50  210</code></pre></div>
+<ul>
+<li>초기화하지 않은 마지막 행과 마지막 열은 자동으로 0이라서 처음부터 <code>+=</code>로 더해 나가도 된다.</li>
+<li>반복 범위는 <strong>데이터가 있는 4행 5열</strong>(<code>i &lt; 4</code>, <code>j &lt; 5</code>)이다. 합이 들어갈 자리까지 돌면 합을 또 더하게 된다.</li>
+<li>오른쪽 아래 구석 <code>num[4][5]</code>는 모든 값을 한 번씩 더하면 전체 합 210이 된다. 행의 합 4개를 더해도, 열의 합 5개를 더해도 같은 값이다.</li>
+</ul>
+<p><strong>내가 짠 코드와 비교한 메모</strong></p>
+<p>처음 직접 작성한 코드는 첫 번째 행의 합(<code>num[0][5]</code>), 첫 번째 열의 합(<code>num[4][0]</code>), 전체 합(<code>num[4][5]</code>)만 구하는 방식이었다. 책 그림에 그 세 칸만 표시돼 있어서 그렇게 이해할 수 있지만, 문제 문장은 <strong>마지막 열 요소에는 각 행의 합, 마지막 행 요소에는 각 열의 합</strong>이라고 되어 있다. 이 문장대로면 위 코드처럼 모든 행과 열의 합을 구해야 한다.</p>
     </article>
     <div class="pager"><a class="prev" href="../ch13/">← 13 변수의 영역과 데이터 공유</a></div>
   </main>
