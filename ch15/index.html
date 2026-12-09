@@ -19,9 +19,9 @@
   <aside class="side">
     <div class="bignum">15</div>
     <h1>응용 포인터</h1>
-    <p class="desc">이중 포인터와 포인터 교환 함수, 포인터 배열을 받는 함수, 배열 요소의 주소와 배열의 주소, 2차원 배열과 배열 포인터, 2차원 배열 요소를 참조하는 원리</p>
+    <p class="desc">이중 포인터와 포인터 교환 함수, 포인터 배열을 받는 함수, 배열 요소의 주소와 배열의 주소, 2차원 배열과 배열 포인터, 2차원 배열 요소를 참조하는 원리, 함수 포인터, void 포인터</p>
     <div class="toc-label">IN THIS CHAPTER</div>
-    <nav class="toc"><a href="#15-1">15-1 이중 포인터와 배열 포인터</a><a href="#_1">이중 포인터 개념</a><a href="#_2">이중 포인터의 형태</a><a href="#_3">주소와 포인터의 차이</a><a href="#_4">다중 포인터</a><a href="#1">이중 포인터 활용 1: 포인터 값을 바꾸는 함수</a><a href="#2">이중 포인터 활용 2: 포인터 배열을 매개변수로 받는 함수</a><a href="#_5">배열 요소의 주소와 배열의 주소</a><a href="#2_1">2차원 배열과 배열 포인터</a><a href="#2-2">2차원 배열 요소의 2가지 의미</a><a href="#2_2">2차원 배열의 요소를 참조하는 원리</a><a href="#15-1_1">15-1 마무리</a><a href="#15-1_2">15-1 확인 문제</a></nav>
+    <nav class="toc"><a href="#15-1">15-1 이중 포인터와 배열 포인터</a><a href="#_1">이중 포인터 개념</a><a href="#_2">이중 포인터의 형태</a><a href="#_3">주소와 포인터의 차이</a><a href="#_4">다중 포인터</a><a href="#1">이중 포인터 활용 1: 포인터 값을 바꾸는 함수</a><a href="#2">이중 포인터 활용 2: 포인터 배열을 매개변수로 받는 함수</a><a href="#_5">배열 요소의 주소와 배열의 주소</a><a href="#2_1">2차원 배열과 배열 포인터</a><a href="#2-2">2차원 배열 요소의 2가지 의미</a><a href="#2_2">2차원 배열의 요소를 참조하는 원리</a><a href="#15-1_1">15-1 마무리</a><a href="#15-1_2" class="end">15-1 확인 문제</a><a href="#15-2-void">15-2 함수 포인터와 void 포인터</a><a href="#_6">함수명의 의미</a><a href="#_7">함수 포인터 선언과 호출</a><a href="#_8">함수 포인터의 활용</a><a href="#void">void 포인터</a><a href="#15-2">15-2 마무리</a></nav>
   </aside>
   <main class="content">
     <article class="prose">
@@ -807,6 +807,249 @@ int main(void)
 volleyball
 4</code></pre></div>
 <p><code>p1[1]</code>이 football, <code>p2[1][2]</code>가 6, <code>p3[2]</code>가 3, <code>*p4</code>가 volleyball, <code>(*p5)[1][0]</code>이 4로, 다섯 개 모두 에러 없이 연결된다.</p>
+<div class="sec-label">SECTION 14</div><h2 id="15-2-void">15-2 함수 포인터와 void 포인터</h2>
+<p>지금까지 포인터는 전부 <strong>데이터(변수, 배열)의 주소</strong>를 담았다. 이번에는 <strong>함수의 주소</strong>를 담는 함수 포인터와, 어떤 자료형의 주소든 담을 수 있는 void 포인터를 배운다. 마무리 문제는 훑어보기만 해서 풀이는 넣지 않았다.</p>
+<p><strong>용어 정리</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>함수명</td>
+<td>함수 정의가 있는 <strong>메모리의 시작 주소</strong>. 배열 이름이 배열의 시작 주소인 것과 같다</td>
+</tr>
+<tr>
+<td>함수 형태</td>
+<td>매개변수의 개수·자료형 + 반환값의 자료형. 선언만 봐도 알 수 있다</td>
+</tr>
+<tr>
+<td>함수 포인터</td>
+<td>함수의 주소를 저장하는 포인터. <code>int (*fp)(int, int);</code></td>
+</tr>
+<tr>
+<td>void 포인터</td>
+<td>가리키는 자료형이 정해지지 않은 포인터. <code>void *vp;</code></td>
+</tr>
+<tr>
+<td>형 변환</td>
+<td>값을 원하는 자료형으로 바꿔 읽겠다고 지정하는 것. <code>(int *)vp</code></td>
+</tr>
+</tbody>
+</table></div>
+<div class="sec-label">SECTION 15</div><h2 id="_6">함수명의 의미</h2>
+<p>프로그램을 컴파일하면 함수도 실행 파일의 한 부분을 차지하고, 실행하면 <strong>함수도 메모리에 올라간다</strong>. 그 함수를 실행하려면 위치를 알아야 하므로, 컴파일이 끝나면 <strong>함수명이 함수가 올라간 메모리 주소로 바뀐다</strong>.</p>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>sum  ───────►  int sum(int a, int b)
+(함수 주소)    {
+                   return (a + b);
+               }</code></pre></div>
+<p>그래서 주소에 <code>*</code>를 붙이면 값을 꺼내듯, 함수명에도 <code>*</code>를 붙여 호출할 수 있다. <code>sum(10, 20)</code>과 <code>(*sum)(10, 20)</code>은 같은 결과다.</p>
+<div class="sec-label">SECTION 16</div><h2 id="_7">함수 포인터 선언과 호출</h2>
+<p>함수 포인터를 만들려면 먼저 <strong>가리킬 함수의 형태</strong>를 알아야 한다. 함수 형태는 함수 선언에서 알 수 있다.</p>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>int sum(int, int);       ← 반환형 int, 매개변수 int 2개  =  "int (int, int)"형 함수
+int (*fp)(int, int);     ← fp는 포인터. 가리키는 것은 int (int, int)형 함수</code></pre></div>
+<p>선언 방법은 <strong>변수명 앞에 <code>*</code>를 붙이고, 가리키는 함수 형태를 반환형과 매개변수로 나눠 적는다</strong>.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+
+int sum(int, int);
+
+int main(void)
+{
+    int (*fp)(int, int);
+    int res;
+
+    fp = sum;
+    res = fp(10, 20);
+    printf("result : %d\n", res);
+    res = (*sum)(10, 20);
+    printf("result : %d\n", res);
+    res = (*fp)(10, 20);
+    printf("result : %d\n", res);
+    return 0;
+}
+
+int sum(int a, int b)
+{
+    return (a + b);
+}</code></pre></div>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>result : 30
+result : 30
+result : 30</code></pre></div>
+<p><code>fp = sum;</code>처럼 함수명을 그대로 넣는다. 호출은 <code>fp(10, 20)</code>처럼 함수 쓰듯 해도 되고, <code>(*fp)(10, 20)</code>처럼 간접 참조를 써도 된다.</p>
+<p><strong>괄호를 빼먹지 말 것.</strong> <code>*fp</code>를 괄호로 묶지 않으면 뜻이 완전히 달라진다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">int (*fp)(int, int);   // fp는 포인터, 가리키는 건 int(int,int)형 함수
+int *fp(int, int);     // fp는 함수, int 포인터(주소)를 반환하는 함수 선언</code></pre></div>
+<p>15-1에서 본 <code>int (*pa)[4]</code>와 같은 이치다. 괄호가 있으면 "포인터", 없으면 "다른 것(함수/배열)"이 된다.</p>
+<div class="sec-label">SECTION 17</div><h2 id="_8">함수 포인터의 활용</h2>
+<p><strong>함수 형태만 같으면</strong> 기능과 상관없이 모든 함수를 가리킬 수 있다. 그래서 형태가 같은 여러 함수 중 하나를 <strong>골라서</strong> 호출할 때 주로 쓴다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+
+void func(int (*fp)(int, int));
+int sum(int a, int b);
+int mul(int a, int b);
+int max(int a, int b);
+
+int main(void)
+{
+    int sel;
+
+    printf("01 두 정수의 합\n");
+    printf("02 두 정수의 곱\n");
+    printf("03 두 정수 중에서 큰 값 계산\n");
+    printf("원하는 연산을 선택하세요 : ");
+    scanf("%d", &amp;sel);
+
+    switch (sel)
+    {
+    case 1: func(sum); break;
+    case 2: func(mul); break;
+    case 3: func(max); break;
+    }
+    return 0;
+}
+
+void func(int (*fp)(int, int))
+{
+    int a, b;
+    int res;
+
+    printf("두 정수의 값을 입력하세요 : ");
+    scanf("%d%d", &amp;a, &amp;b);
+    res = fp(a, b);
+    printf("결괏값은 : %d\n", res);
+}
+
+int sum(int a, int b)
+{
+    return (a + b);
+}
+
+int mul(int a, int b)
+{
+    return (a * b);
+}
+
+int max(int a, int b)
+{
+    if (a &gt; b) return a;
+    else return b;
+}</code></pre></div>
+<p>메뉴에서 2를 고르고 <code>3 7</code>을 입력하면 아래처럼 나온다 (직접 돌려 확인).</p>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>01 두 정수의 합
+02 두 정수의 곱
+03 두 정수 중에서 큰 값 계산
+원하는 연산을 선택하세요 : 2
+두 정수의 값을 입력하세요 : 3 7
+결괏값은 : 21</code></pre></div>
+<p>핵심은 <code>func</code> 함수다. <code>func</code>는 ① 두 정수를 입력받고 ③ 결과를 출력하는 부분은 <strong>항상 똑같고</strong>, ② 연산 종류만 호출할 때 정한다. 그 ②를 매개변수 <code>fp</code>로 받아서 <code>fp(a, b)</code>로 부른다.</p>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>func(sum)  →  fp = sum  →  fp(a, b) = sum(a, b)
+func(mul)  →  fp = mul  →  fp(a, b) = mul(a, b)
+func(max)  →  fp = max  →  fp(a, b) = max(a, b)</code></pre></div>
+<p><strong>어떤 경우에 함수 포인터를 쓰나?</strong> 함수를 만들 시점에 연산 방법을 정할 수 없을 때 일단 함수 포인터로 받아 두고, 나중에 호출하는 쪽에서 구현해 넘긴다. 또 프로그램이 여러 파일로 나뉘어 있을 때 다른 파일의 정적 함수(static function)를 부르는 방법으로도 쓰이는데, 이건 19장에서 다룬다.</p>
+<div class="sec-label">SECTION 18</div><h2 id="void">void 포인터</h2>
+<p>포인터에는 <strong>가리키는 자료형이 같은</strong> 주소만 넣을 수 있다. int 포인터에 double 변수의 주소를 넣으면 경고가 난다. 자료형이 다른 주소를 저장하려면 <strong>void 포인터</strong>를 쓴다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">void *vp;     // 가리키는 자료형이 정해지지 않은 포인터</code></pre></div>
+<p><code>void</code>는 "가리키는 자료형을 정하지 않겠다"는 뜻이라서, <strong>어떤 주소든 저장</strong>할 수 있다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int a = 10;
+    double b = 3.5;
+    void *vp;
+
+    vp = &amp;a;
+    printf("a : %d\n", *(int *)vp);
+
+    vp = &amp;b;
+    printf("b : %.1lf\n", *(double *)vp);
+    return 0;
+}</code></pre></div>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>a : 10
+b : 3.5</code></pre></div>
+<h3 id="void_1">void 포인터는 바로 못 쓴다</h3>
+<p>가리키는 자료형을 모르니 두 가지가 <strong>불가능</strong>하다.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>불가능한 것</th>
+<th>이유</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>간접 참조 <code>*vp</code></td>
+<td>몇 바이트를 어떤 형태(정수? 실수?)로 읽어야 할지 모른다</td>
+</tr>
+<tr>
+<td>정수 연산 <code>vp + 1</code></td>
+<td>몇 바이트씩 건너뛸지 모른다</td>
+</tr>
+</tbody>
+</table></div>
+<p>그래서 쓸 때는 <strong>원하는 형태로 형 변환</strong>하고 쓴다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">printf("a : %d\n", *(int *)vp);          // int *로 형 변환 후 간접 참조
+printf("b : %.1lf\n", *(double *)vp);    // double *로 형 변환 후 간접 참조</code></pre></div>
+<p><code>*(int *)vp</code>는 오른쪽부터 차례로 푼다. 형 변환 연산자와 간접 참조 연산자는 우선순위가 같고 오른쪽에서 왼쪽으로 계산하기 때문이다.</p>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>*(int *)vp
+ │ └──────  ① vp를 (int *)형으로 변환
+ └────────  ② 변환된 vp가 가리키는 변수 참조</code></pre></div>
+<p>형 변환을 하면 정수 연산도 된다. <code>(int *)vp + 1</code>은 int 기준으로 +1이니 <strong>주소가 4 증가</strong>한 값이다. (직접 돌려 보니 <code>140725172</code> → <code>140725176</code>으로 4 차이였다. 주소 값 자체는 실행할 때마다 달라진다.)</p>
+<p><strong>형 변환 없이 대입해도 되나?</strong> void 포인터는 형 변환 없이 다른 포인터에 대입할 수도 있다. 그래도 항상 <code>int *pi = (int *)vp;</code>처럼 <strong>명시적으로 형 변환</strong>하는 게 좋다. 예를 들어 <code>int *pi</code>에 <code>double *</code>를 잘못 넣으면 컴파일러가 경고를 주는데, 그 경고를 바탕으로 형 변환을 정확히 쓰게 된다.</p>
+<div class="sec-label">SECTION 19</div><h2 id="15-2">15-2 마무리</h2>
+<p><strong>4가지 키워드로 끝내는 핵심 포인트</strong></p>
+<ul>
+<li>함수명은 함수 정의가 있는 <strong>메모리의 시작 주소</strong>다.</li>
+<li>함수 포인터에 함수명을 대입하면 <strong>함수처럼 호출</strong>할 수 있다.</li>
+<li>void 포인터에는 <strong>임의의 주소</strong>를 저장할 수 있다.</li>
+<li>void 포인터는 <strong>간접 참조</strong>와 <strong>주소에 대한 정수 연산</strong>이 불가능하다.</li>
+</ul>
+<p><strong>표 15-2 함수 포인터와 void 포인터의 용도</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>구분</th>
+<th>기능</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>함수 포인터</td>
+<td>선언 방법</td>
+<td><code>int (*fp)(int, int);</code></td>
+</tr>
+<tr>
+<td>함수 포인터</td>
+<td>함수의 호출</td>
+<td><code>fp(10, 20);</code></td>
+</tr>
+<tr>
+<td>함수 포인터</td>
+<td>용도</td>
+<td>함수명을 대입해 <strong>호출할 함수를 결정</strong>한다</td>
+</tr>
+<tr>
+<td>void 포인터</td>
+<td>선언 방법</td>
+<td><code>void *vp;</code></td>
+</tr>
+<tr>
+<td>void 포인터</td>
+<td>의미</td>
+<td>가리키는 자료형에 대한 정보가 없다</td>
+</tr>
+<tr>
+<td>void 포인터</td>
+<td>용도</td>
+<td><strong>임의의 주소를 받는</strong> 함수의 매개변수에 사용한다</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>확인 문제</strong>는 어려워서 이번에는 건너뛰고 훑어보기만 했다. 15-2는 개념만 잡고 넘어가도 된다. 함수 포인터는 "함수를 인자로 넘기는 도구", void 포인터는 "자료형을 가리지 않는 주소 상자" 정도로 기억해 두자.</p>
     </article>
     <div class="pager"><a class="prev" href="../ch14/">← 14 다차원 배열과 포인터 배열</a></div>
   </main>
