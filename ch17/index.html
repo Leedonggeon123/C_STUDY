@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>17 사용자 정의 자료형 · 혼공C NOTES</title>
+<meta name="description" content="혼자 공부하는 C언어를 공부하며 정리한 노트">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@700;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css?v=2">
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+  <a class="brand" href="../">혼공C NOTES</a>
+  <nav class="topnav"><a href="../">처음으로</a><a href="https://github.com/Leedonggeon123/C_STUDY" target="_blank" rel="noopener">GITHUB ↗</a></nav>
+</div></header>
+<div class="wrap chapter">
+  <aside class="side">
+    <div class="bignum">17</div>
+    <h1>사용자 정의 자료형</h1>
+    <p class="desc">구조체 선언과 멤버 접근, 구조체 크기와 바이트 정렬, 배열·포인터·구조체 멤버, 초기화와 대입, 구조체를 함수에 사용하기</p>
+    <div class="toc-label">IN THIS CHAPTER</div>
+    <nav class="toc"><a href="#17-1">17-1 구조체</a><a href="#_1">구조체 선언과 멤버 사용</a><a href="#_2">구조체 변수의 크기 (바이트 정렬)</a><a href="#_4">다양한 구조체 멤버</a><a href="#_7">구조체 변수의 초기화와 대입</a><a href="#_11">구조체 변수를 함수에서 사용하기</a><a href="#_12">마무리</a><a href="#17-1_1">17-1 확인 문제</a></nav>
+  </aside>
+  <main class="content">
+    <article class="prose">
+<div class="sec-label">SECTION 01</div><h2 id="17-1">17-1 구조체</h2>
+<p>지금까지 쓴 <code>int</code>, <code>double</code>, <code>char</code> 같은 자료형은 C언어가 미리 만들어 둔 것이다. <strong>구조체</strong>는 내가 필요한 모양대로 <strong>직접 만드는 자료형</strong>이다. 학생 한 명의 정보(학번, 이름, 학점)처럼 <strong>종류가 다른 값 여러 개를 한 묶음</strong>으로 다룰 때 쓴다.</p>
+<p>배열은 같은 자료형만 모을 수 있다. 그래서 학생 정보를 배열로 관리하면 학번 배열, 이름 배열, 학점 배열을 따로 만들어야 하고, 한 학생의 정보가 여기저기 흩어진다. 구조체로 묶으면 <strong>한 학생 = 변수 하나</strong>가 된다.</p>
+<p><strong>용어 정리</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>구조체 (structure)</td>
+<td>여러 자료형의 변수를 묶어서 만든, 사용자 정의 자료형</td>
+</tr>
+<tr>
+<td><code>struct</code></td>
+<td>구조체를 선언할 때 쓰는 예약어</td>
+</tr>
+<tr>
+<td>구조체 이름 (태그)</td>
+<td>만든 자료형의 이름. <code>struct student</code>에서 <code>student</code></td>
+</tr>
+<tr>
+<td>구조체 멤버</td>
+<td>구조체 안에 들어 있는 변수들 (<code>num</code>, <code>grade</code> 등)</td>
+</tr>
+<tr>
+<td>구조체 변수</td>
+<td>구조체 자료형으로 선언한 변수</td>
+</tr>
+<tr>
+<td>멤버 접근 연산자 <code>.</code></td>
+<td>구조체 변수의 멤버를 고를 때 쓰는 연산자 (<code>s1.num</code>)</td>
+</tr>
+<tr>
+<td>바이트 정렬 / 패딩</td>
+<td>컴퓨터가 읽기 편하도록 멤버 사이를 빈 바이트로 맞추는 것, 그 빈 바이트</td>
+</tr>
+</tbody>
+</table></div>
+<div class="sec-label">SECTION 02</div><h2 id="_1">구조체 선언과 멤버 사용</h2>
+<p>구조체는 <strong>형(틀)을 먼저 선언</strong>하고, 그 틀로 <strong>변수를 선언</strong>한 다음, <code>.</code>으로 멤버를 쓴다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+
+struct student            // 구조체 선언
+{
+    int num;              // 학번
+    double grade;         // 학점
+};
+
+int main(void)
+{
+    struct student s1;    // 구조체 변수 선언
+
+    s1.num = 2;           // 멤버에 값 저장
+    s1.grade = 2.7;
+
+    printf("학번 : %d\n", s1.num);
+    printf("학점 : %.1lf\n", s1.grade);
+    printf("구조체 크기 : %d바이트\n", (int)sizeof(s1));
+
+    return 0;
+}</code></pre></div>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>학번 : 2
+학점 : 2.7
+구조체 크기 : 16바이트</code></pre></div>
+<p>형식은 이렇게 정리된다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">struct 구조체이름
+{
+    자료형 멤버1;
+    자료형 멤버2;
+};                                 // 세미콜론 잊지 말기
+
+struct 구조체이름 구조체_변수명;     // 변수 선언
+구조체_변수명.멤버명 = 값;           // 멤버 접근</code></pre></div>
+<ul>
+<li>구조체 <strong>형 선언은 보통 함수 밖</strong>(<code>main</code> 위)에 한다. 그래야 여러 함수에서 쓸 수 있다.</li>
+<li>형을 선언한 것만으로는 메모리가 잡히지 않는다. <strong>변수를 선언해야</strong> 공간이 생긴다. 붕어빵 틀(형)과 붕어빵(변수)의 관계와 같다.</li>
+<li>변수를 선언할 때는 <code>struct student s1;</code>처럼 <code>struct</code>까지 같이 써야 한다. (<code>student s1;</code>만 쓰면 에러)</li>
+</ul>
+<p>구조체 변수 <code>s1</code>은 멤버들이 <strong>메모리에 이어서</strong> 놓인다. <code>num</code>(int, 4바이트) 다음에 <code>grade</code>(double, 8바이트)가 오는 식이다.</p>
+<div class="sec-label">SECTION 03</div><h2 id="_2">구조체 변수의 크기 (바이트 정렬)</h2>
+<p><code>num</code>은 4바이트, <code>grade</code>는 8바이트니까 합치면 12바이트일 것 같다. 그런데 실제로 <code>sizeof</code>를 찍어 보면 <strong>16바이트</strong>가 나온다.</p>
+<p>이유는 컴퓨터가 메모리를 <strong>일정한 단위로 끊어서 읽는 게 빠르기</strong> 때문이다. 이 단위는 멤버 중 <strong>가장 큰 자료형의 크기</strong>(여기서는 double의 8바이트)로 잡힌다. 그래서 <code>num</code> 뒤에 4바이트를 비워서 <code>grade</code>가 8의 배수 위치에 오게 맞춘다. 이 빈 공간이 <strong>패딩 바이트</strong>다.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>위치</th>
+<th>0 ~ 3</th>
+<th>4 ~ 7</th>
+<th>8 ~ 15</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>내용</td>
+<td><code>num</code> (4)</td>
+<td>패딩 (4)</td>
+<td><code>grade</code> (8)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="_3">멤버 순서에 따라 크기가 달라진다</h3>
+<p>멤버가 많을수록 패딩이 늘어서 크기가 확 달라진다. 아래 두 구조체는 <strong>멤버가 똑같은데 선언 순서만 다르다.</strong></p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+
+struct a                  // 순서대로 선언
+{
+    char ch1;
+    short num;
+    char ch2;
+    int score;
+    double grade;
+    char ch3;
+};
+
+struct b                  // 순서를 바꿔 선언
+{
+    char ch1;
+    char ch2;
+    short num;
+    int score;
+    double grade;
+    char ch3;
+};
+
+int main(void)
+{
+    printf("a : %d바이트\n", (int)sizeof(struct a));
+    printf("b : %d바이트\n", (int)sizeof(struct b));
+    return 0;
+}</code></pre></div>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>a : 32바이트
+b : 24바이트</code></pre></div>
+<p>작은 것(<code>char</code>, <code>short</code>)끼리 모아 두면 패딩이 줄어든다. 같은 멤버인데 <strong>8바이트나 차이</strong>가 난다. 그래서 보통 <strong>크기가 비슷한 멤버끼리</strong> 붙여서 선언한다.</p>
+<h3 id="pragma-pack1"><code>#pragma pack(1)</code></h3>
+<p>패딩을 아예 없애고 싶으면 <code>#pragma pack(1)</code>을 쓴다. 전처리 지시자라서 <code>#include</code> 아래, <strong>구조체 선언 앞</strong>에 둔다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+#pragma pack(1)           // 1바이트 단위로 정렬 (패딩 없음)
+
+struct a
+{
+    char ch1;
+    short num;
+    char ch2;
+    int score;
+    double grade;
+    char ch3;
+};
+
+int main(void)
+{
+    printf("a : %d바이트\n", (int)sizeof(struct a));
+    return 0;
+}</code></pre></div>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>a : 17바이트</code></pre></div>
+<p>멤버 크기를 그냥 다 더한 값(1 + 2 + 1 + 4 + 8 + 1 = 17)이 된다. 메모리는 아끼지만 <strong>접근 속도가 느려질 수 있어서</strong>, 꼭 필요할 때만 쓴다.</p>
+<div class="sec-label">SECTION 04</div><h2 id="_4">다양한 구조체 멤버</h2>
+<p>멤버로 <code>int</code>, <code>double</code>만 쓰는 게 아니다. <strong>배열, 포인터, 다른 구조체</strong>도 멤버가 될 수 있다.</p>
+<h3 id="_5">배열과 포인터를 멤버로</h3>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+struct profile
+{
+    char name[20];        // 이름을 저장할 배열 멤버
+    int age;              // 나이
+    double height;        // 키
+    char *intro;          // 자기소개를 위한 포인터
+};
+
+int main(void)
+{
+    struct profile yuni;
+
+    strcpy(yuni.name, "서하윤");
+    yuni.age = 17;
+    yuni.height = 164.5;
+
+    yuni.intro = (char *)malloc(80);   // 자기소개를 저장할 공간 동적 할당
+    printf("자기소개 : ");
+    fgets(yuni.intro, 80, stdin);      // 책은 gets, 여기선 fgets
+    yuni.intro[strcspn(yuni.intro, "\n")] = '\0';
+
+    printf("이름 : %s\n", yuni.name);
+    printf("나이 : %d\n", yuni.age);
+    printf("키 : %.1lf\n", yuni.height);
+    printf("자기소개 : %s\n", yuni.intro);
+    free(yuni.intro);
+
+    return 0;
+}</code></pre></div>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>자기소개 : 항상 행복하세요.
+이름 : 서하윤
+나이 : 17
+키 : 164.5
+자기소개 : 항상 행복하세요.</code></pre></div>
+<p>(책 예제는 <code>gets</code>를 쓰지만 현대 C에서는 없어진 함수라서, 여기서는 <code>fgets</code>로 바꾸고 끝의 줄 바꿈을 지웠다.)</p>
+<ul>
+<li><code>char name[20]</code>: <strong>배열 멤버</strong>. 구조체 변수를 선언하면 20칸이 구조체 안에 통째로 잡힌다. 배열이라 <code>yuni.name = "서하윤";</code> 같은 대입은 안 되고, <strong><code>strcpy</code>로 복사</strong>해야 한다.</li>
+<li><code>char *intro</code>: <strong>포인터 멤버</strong>. 구조체 안에는 <strong>주소를 담을 칸(포인터)만</strong> 있다. <code>yuni.intro = "항상 행복하세요.";</code>처럼 문자열 상수의 주소를 대입하는 건 된다.</li>
+<li>하지만 키보드로 입력받으려면 문자열을 저장할 <strong>공간이 없다.</strong> 그래서 먼저 <code>malloc</code>으로 공간을 만들어 <code>intro</code>에 주소를 넣고(21행), 그 공간에 입력을 받는다. 다 쓰면 <code>free</code>.</li>
+</ul>
+<p>배열 멤버는 크기가 <strong>고정</strong>이라 간단하고, 포인터 멤버는 <strong>길이를 마음대로</strong> 정할 수 있지만 할당·해제를 직접 해야 한다. 필요에 따라 고르면 된다.</p>
+<h3 id="_6">다른 구조체를 멤버로</h3>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+
+struct profile
+{
+    int age;              // 나이
+    double height;        // 키
+};
+
+struct student
+{
+    struct profile pf;    // profile 구조체를 멤버로 사용
+    int id;               // 학번
+    double grade;         // 학점
+};
+
+int main(void)
+{
+    struct student yuni;
+
+    yuni.pf.age = 17;
+    yuni.pf.height = 164.5;
+    yuni.id = 315;
+    yuni.grade = 4.3;
+
+    printf("나이 : %d\n", yuni.pf.age);
+    printf("키 : %.1lf\n", yuni.pf.height);
+    printf("학번 : %d\n", yuni.id);
+    printf("학점 : %.1lf\n", yuni.grade);
+
+    return 0;
+}</code></pre></div>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>나이 : 17
+키 : 164.5
+학번 : 315
+학점 : 4.3</code></pre></div>
+<p><code>student</code> 안에 <code>profile</code>이 통째로 들어간다. 단, <strong><code>profile</code>이 <code>student</code>보다 먼저 선언</strong>되어 있어야 한다.</p>
+<p>안쪽 구조체의 멤버를 쓰려면 <code>.</code>을 <strong>두 번</strong> 쓴다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">yuni.pf.age = 17;
+//   ①  ②
+// ① yuni의 pf 멤버로 접근 → ② 그 pf(구조체)의 age 멤버로 접근</code></pre></div>
+<p><code>id</code>와 <code>grade</code>는 <code>yuni</code>의 바로 아래 멤버이므로 <code>.</code>을 한 번만 쓴다.</p>
+<div class="sec-label">SECTION 05</div><h2 id="_7">구조체 변수의 초기화와 대입</h2>
+<h3 id="_8">초기화</h3>
+<p>구조체 변수도 선언과 동시에 초기화할 수 있다. 멤버가 여러 개니까 배열처럼 <strong>중괄호로 묶고, 멤버 순서대로</strong> 값을 쓴다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">struct student s1 = { 315, "홍길동", 2.4 };   // id, name, grade 순서</code></pre></div>
+<h3 id="_9">대입 연산</h3>
+<p><strong>같은 구조체끼리는 <code>=</code>로 통째로 복사</strong>된다. 멤버들이 하나하나 자동으로 복사된다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+
+struct student
+{
+    int id;
+    char name[20];
+    double grade;
+};
+
+int main(void)
+{
+    struct student s1 = { 315, "홍길동", 2.4 },
+                   s2 = { 316, "이순신", 3.7 },
+                   s3 = { 317, "세종대왕", 4.4 };
+
+    struct student max;
+
+    max = s1;                           // s1을 최고 학점으로 가정
+    if (s2.grade &gt; max.grade) max = s2;
+    if (s3.grade &gt; max.grade) max = s3;
+
+    printf("학번 : %d\n", max.id);
+    printf("이름 : %s\n", max.name);
+    printf("학점 : %.1lf\n", max.grade);
+
+    return 0;
+}</code></pre></div>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>학번 : 317
+이름 : 세종대왕
+학점 : 4.4</code></pre></div>
+<p><code>max = s1;</code> 한 줄이 아래 세 줄을 대신한다. (배열 멤버 <code>name</code>까지 복사된다는 점이 배열 변수끼리는 <code>=</code>가 안 되는 것과 다르다.)</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">max.id = s1.id;
+strcpy(max.name, s1.name);
+max.grade = s1.grade;</code></pre></div>
+<h3 id="_10">선언과 초기화를 한 번에</h3>
+<p>형 선언, 변수 선언, 초기화를 <strong>한꺼번에</strong> 쓸 수도 있다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">struct student            // 구조체 선언
+{
+    int id;
+    char name[20];
+    double grade;
+} s1 = { 315, "홍길동", 2.4 };   // 변수 선언 + 초기화</code></pre></div>
+<p>이 변수를 <strong>함수 밖</strong>에서 선언하면 전역 변수가 되므로, 초기화하지 않아도 <strong>모든 멤버가 0으로 자동 초기화</strong>된다.</p>
+<div class="sec-label">SECTION 06</div><h2 id="_11">구조체 변수를 함수에서 사용하기</h2>
+<p>구조체 변수는 <code>=</code>로 복사가 되므로 <strong>함수의 인수로 줄 수 있고, 함수가 반환</strong>할 수도 있다. 여러 개의 값을 구조체 하나로 묶어서 <strong>한 번에</strong> 주고받는 셈이다.</p>
+<p>두 변수의 값을 바꾸는 함수는 원래 포인터가 필요했는데, 구조체를 반환하면 포인터 없이도 만들 수 있다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+
+struct vision
+{
+    double left;
+    double right;
+};
+
+struct vision exchange(struct vision robot);
+
+int main(void)
+{
+    struct vision robot;
+
+    printf("시력 입력 : ");
+    scanf("%lf%lf", &amp;robot.left, &amp;robot.right);
+    robot = exchange(robot);
+    printf("바뀐 시력 : %.1lf  %.1lf\n", robot.left, robot.right);
+
+    return 0;
+}
+
+struct vision exchange(struct vision robot)
+{
+    double temp;
+
+    temp = robot.left;
+    robot.left = robot.right;
+    robot.right = temp;
+
+    return robot;
+}</code></pre></div>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>시력 입력 : 15.5 20.0
+바뀐 시력 : 20.0 15.5</code></pre></div>
+<p>흐름은 이렇다.</p>
+<ol>
+<li><code>exchange(robot)</code>을 부르면 <code>main</code>의 <code>robot</code> 값이 <strong>매개변수 <code>robot</code>으로 복사</strong>된다. (이때 <code>main</code>의 <code>robot</code>은 아직 그대로다)</li>
+<li>함수 안에서 <strong>복사본</strong>의 <code>left</code>, <code>right</code>를 <code>temp</code>로 바꾼다.</li>
+<li>
+<p><code>return robot;</code>으로 바뀐 복사본이 돌아와서, 17행의 <code>robot = exchange(robot);</code>에 의해 <strong><code>main</code>의 <code>robot</code>에 다시 복사</strong>된다. 그래서 결국 <code>main</code>의 값이 바뀐다.</p>
+</li>
+<li>
+<p>9행의 함수 선언은 <strong>매개변수 형과 반환형이 모두 구조체</strong>다: <code>struct vision exchange(struct vision robot);</code></p>
+</li>
+<li><code>&amp;robot.left</code>는 괄호 없이도 <code>&amp;(robot.left)</code>와 같다. <code>.</code>이 <code>&amp;</code>보다 <strong>우선순위가 높아서</strong> 멤버를 먼저 고르고 그 주소를 구한다.</li>
+<li>멤버가 <strong>배열이어도</strong> 배열 전체가 함수로 복사된다. (일반 배열을 인수로 주면 주소만 가는 것과 다르다.)</li>
+</ol>
+<div class="sec-label">SECTION 07</div><h2 id="_12">마무리</h2>
+<p><strong>4가지 키워드로 끝내는 핵심 포인트</strong></p>
+<ul>
+<li>구조체 변수는 구조체 선언 후 <strong>멤버 접근 연산자(<code>.</code>)</strong> 로 원하는 멤버의 이름을 직접 사용한다.</li>
+<li>구조체에는 <strong>배열, 포인터, 다른 구조체</strong>도 멤버로 넣어서 확장할 수 있다.</li>
+<li>자료형이 같은 구조체 변수끼리는 <strong>대입 연산</strong>이 가능하다.</li>
+<li>구조체 변수는 함수의 <strong>매개변수와 반환형</strong>에 쓸 수 있다.</li>
+</ul>
+<p><strong>표 17-1 구조체의 기본적인 사용법</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>구분</th>
+<th>기능</th>
+<th>사용 예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>구조체 기본</td>
+<td>형 선언</td>
+<td><code>struct student { int num; double grade; };</code></td>
+</tr>
+<tr>
+<td>구조체 기본</td>
+<td>변수 선언</td>
+<td><code>struct student s1;</code></td>
+</tr>
+<tr>
+<td>구조체 기본</td>
+<td>멤버 접근</td>
+<td><code>s1.num = 315;</code></td>
+</tr>
+<tr>
+<td>다양한 멤버</td>
+<td>배열</td>
+<td><code>strcpy(yuni.name, "서하윤");</code></td>
+</tr>
+<tr>
+<td>다양한 멤버</td>
+<td>포인터</td>
+<td><code>yuni.intro = "항상 행복하세요.";</code></td>
+</tr>
+<tr>
+<td>다양한 멤버</td>
+<td>다른 구조체</td>
+<td><code>yuni.pf.age = 17;</code></td>
+</tr>
+<tr>
+<td>구조체 대입</td>
+<td>대입 연산자</td>
+<td><code>struct student s1, s2; s2 = s1;</code></td>
+</tr>
+<tr>
+<td>함수에 사용</td>
+<td>매개변수</td>
+<td><code>void func(struct student s1);</code></td>
+</tr>
+<tr>
+<td>함수에 사용</td>
+<td>반환형</td>
+<td><code>struct student func(void);</code></td>
+</tr>
+</tbody>
+</table></div>
+<div class="sec-label">SECTION 08</div><h2 id="17-1_1">17-1 확인 문제</h2>
+<h3 id="1-book">문제 1. book 구조체 선언</h3>
+<p>도서명(title), 저자(author), 페이지수(page), 가격(price)을 멤버로 갖는 <code>book</code> 구조체를 선언하세요.</p>
+<p>손으로 쓴 답은 <code>char title[30]; char author[20]; int page;</code>까지 보인다. 사진에서 <code>price</code> 줄은 잘 안 보인다(아래에서 이어서 쓰려던 걸로 보인다). 완성하면 이렇다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">struct book
+{
+    char title[30];     // 도서명
+    char author[20];    // 저자
+    int page;           // 페이지수
+    int price;          // 가격
+};                     // 세미콜론 잊지 말기</code></pre></div>
+<p>배열 크기는 자유롭게 정해도 된다. <code>title</code>, <code>author</code>는 문자열이라 <code>char</code> 배열(또는 <code>char *</code>), <code>page</code>와 <code>price</code>는 정수라 <code>int</code>다.</p>
+<h3 id="2">문제 2. 크래커의 가격과 열량</h3>
+<p><code>cracker</code> 구조체를 선언하고, 가격과 열량을 입력받아 그대로 출력하는 프로그램.</p>
+<p>손으로 쓴 <code>struct cracker { int price; int calories; };</code>와 <code>main</code> 시작 부분(<code>struct cracker bs...</code>)은 방향이 맞다. 끝까지 쓰면 이렇다.</p>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">#include &lt;stdio.h&gt;
+
+struct cracker
+{
+    int price;
+    int calories;
+};
+
+int main(void)
+{
+    struct cracker bs;
+
+    printf("바사삭의 가격과 열량을 입력하세요 : ");
+    scanf("%d%d", &amp;bs.price, &amp;bs.calories);
+    printf("바사삭의 가격 : %d원\n", bs.price);
+    printf("바사삭의 열량 : %dkcal\n", bs.calories);
+
+    return 0;
+}</code></pre></div>
+<div class="codewrap"><div class="bar"><span>OUTPUT</span><button class="copy" type="button">복사</button></div><pre class="hl"><code>바사삭의 가격과 열량을 입력하세요 : 1200 500
+바사삭의 가격 : 1200원
+바사삭의 열량 : 500kcal</code></pre></div>
+<p><code>scanf</code>에서 멤버 앞에 <code>&amp;</code>를 붙이는 걸 잊지 말자. <code>bs.price</code>는 <code>int</code> 변수이므로 <code>&amp;bs.price</code>로 주소를 넘긴다.</p>
+<h3 id="3">문제 3. 잘못 사용한 것 찾기</h3>
+<div class="codewrap"><div class="bar"><span>C</span><button class="copy" type="button">복사</button></div><pre class="hl"><code class="language-c">struct profile
+{
+    int num;           // 번호
+    char name[20];     // 이름
+    char *skill;       // 주요 기술
+};
+struct sports
+{
+    char *event;              // 종목 이름
+    struct profile player;    // 선수 정보
+};
+struct sports a;</code></pre></div>
+<p>네 줄이 <strong>전부 잘못</strong>된 사용이다.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>번호</th>
+<th>코드</th>
+<th>이유</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>①</td>
+<td><code>strcpy(a.event, "figure skating");</code></td>
+<td><code>event</code>는 <strong>포인터</strong>라서 문자열을 저장할 공간이 없다. 공간을 만들지 않고 복사하면 안 된다. (<code>malloc</code>으로 할당하거나 <code>a.event = "figure skating";</code>)</td>
+</tr>
+<tr>
+<td>②</td>
+<td><code>a.player.name = "Yuni Seo";</code></td>
+<td><code>name</code>은 <strong>배열</strong>이라 <code>=</code>로 문자열을 대입할 수 없다. <code>strcpy(a.player.name, "Yuni Seo");</code>로 해야 한다.</td>
+</tr>
+<tr>
+<td>③</td>
+<td><code>a.num = 19;</code></td>
+<td><code>num</code>은 <code>sports</code>의 멤버가 아니라 <strong><code>profile</code>(<code>player</code>) 안의 멤버</strong>다. <code>a.player.num = 19;</code>로 <code>.</code>을 두 번 써야 한다.</td>
+</tr>
+<tr>
+<td>④</td>
+<td><code>scanf("%s", a.player.skill);</code></td>
+<td><code>skill</code>은 <strong>포인터</strong>인데 가리키는 공간이 없다. 먼저 <code>malloc</code>으로 공간을 할당한 뒤 입력받아야 한다.</td>
+</tr>
+</tbody>
+</table></div>
+<p>손으로 ① 옆에 적은 "할당 안됨? 포인터인 상태일"은 ①의 이유를 정확히 짚은 거다. 같은 이유가 ④에도 적용된다. (사진에서 나머지 번호에 대한 손글씨는 확인되지 않아서, ②③④는 정답만 정리했다.)</p>
+    </article>
+    <div class="pager"><a class="prev" href="../ch16/">← 16 메모리 동적 할당</a></div>
+  </main>
+</div>
+<footer class="foot"><div class="wrap"><span>혼자 공부하는 C언어 · 개인 학습 노트</span><span>예제 코드는 직접 컴파일해서 확인했습니다</span></div></footer>
+<script src="../assets/main.js?v=2"></script>
+</body>
+</html>
